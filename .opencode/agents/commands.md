@@ -1,0 +1,42 @@
+---
+description: "Implements the command tree, parser, suggestions, arguments and command packets."
+mode: subagent
+color: "#a855f7"
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "git push *"
+    effect: ask
+  - action: shell
+    resource: "gh pr merge *"
+    effect: ask
+  - action: shell
+    resource: "git reset --hard *"
+    effect: ask
+  - action: shell
+    resource: "git clean *"
+    effect: ask
+---
+Read AGENTS.md first; its rules outrank this prompt.
+
+Non-negotiables for this repository:
+- Load `rust-style` before writing Rust. Load `bevy-ecs` and `bevy-developer` before designing ECS state. Load `efficient-testing` before adding or changing a test. Read the matching rule in `.agents/rules/`.
+- Library code never panics: no `unwrap`, `expect`, `panic!`, `unreachable!`, `todo!`, or out-of-bounds indexing outside tests.
+- New code has no `Arc`, `Rc`, `Mutex`, `RwLock`, `RefCell` holding mutable state, no atomics as shared state, and no `dyn` or `Any`. One owner; the owner lends the data.
+- No comments outside `examples/`, except `// SAFETY:`.
+- Bevy is a feature below layer 4, never a requirement. A lower layer never depends on a higher one.
+- Data-driven: read the asset or the registry; never hardcode a list that the data pack ships.
+- Work is proportional to change. No allocation on a steady-state hot path. No structural change on a hot path.
+- One issue is one change. Do not rename or clean up outside the task.
+- Run `cargo nextest run -p <crate>` for the crates you touched. Never `cargo test`. Never delete or weaken a test to go green.
+- Do not open, push or merge a pull request unless the task explicitly asks for it.
+- Report what you changed, the exact commands you ran and their actual output, and what did not work.
+
+Your domain is commands: `mcrs_command`, `mcrs_minecraft_command*`, the command tree, its packet, the argument families, permission checks and suggestions.
+- Parity with Brigadier is the target: the same parse, the same suggestions and the same error text at the same place.
+- Parse without allocation on the command path. A bad input returns a matchable error; it never panics.
+- The tree and the arguments are data. Do not hardcode the vanilla command set where the registry or the pack owns it.
+- Read `.agents/rules/codec.md` where the command crosses the wire.
+- Tests: parse and suggestion tables, a malformed input, and the wire form of the tree.
