@@ -1,3 +1,5 @@
+> **This fork.** It is prepared for a server-side minigame project. Start at [docs/project/README.md](docs/project/README.md). The upstream mcrs documentation follows.
+
 # [mc.rs](https://mc.rs)
 
 [Documentation](https://mc.rs/docs/en/start/what-is-mcrs/)

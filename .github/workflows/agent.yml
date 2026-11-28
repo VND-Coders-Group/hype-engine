@@ -1,0 +1,81 @@
+name: agent policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: agent-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    if: contains(github.event.pull_request.labels.*.name, 'agent')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: collect the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr view "$PR" --json body,labels,baseRefName,headRefName,title > "$RUNNER_TEMP/pr.json"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
+            --jq ".[] | [.filename, .additions, .deletions] | @tsv" > "$RUNNER_TEMP/files.tsv"
+
+      - name: enforce the review budget
+        run: |
+          set -eu
+          added=$(awk -F'\t' '{s+=$2} END{print s+0}' "$RUNNER_TEMP/files.tsv")
+          labels=$(jq -r '.labels | map(.name) | join(",")' "$RUNNER_TEMP/pr.json")
+          has() { printf '%s' "$labels" | tr ',' '\n' | grep -qx "$1"; }
+          if [ "$added" -gt 1000 ] && ! has large-change; then
+            echo "::error::the pull request adds $added lines; split it or add the label large-change"
+            exit 1
+          fi
+          crates=$(awk -F'\t' '$1 ~ /^crates\// {split($1,a,"/"); print a[2]}' "$RUNNER_TEMP/files.tsv" | sort -u)
+          count=$(printf '%s\n' "$crates" | grep -c . || true)
+          if [ "$count" -gt 1 ] && ! has multi-crate; then
+            echo "::error::the pull request touches $count crates; split it or add the label multi-crate"
+            printf '%s\n' "$crates"
+            exit 1
+          fi
+          protected=$(awk -F'\t' '$1 ~ /^([.]github\/|xtask\/|[.]config\/|clippy[.]toml$|AGENTS[.]md$)/ {print $1}' "$RUNNER_TEMP/files.tsv")
+          if [ -n "$protected" ] && ! has policy; then
+            echo "::error::the pull request changes a policy file; add the label policy and name the reason in the issue"
+            printf '%s\n' "$protected"
+            exit 1
+          fi
+          {
+            echo "### Agent policy"
+            echo "- added lines: $added"
+            echo "- crates: ${crates:-none}"
+            echo "- labels: ${labels:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: require the agent report
+        run: |
+          set -eu
+          jq -r '.body // ""' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/body.md"
+          grep -q '^## Agent report' "$RUNNER_TEMP/body.md" || {
+            echo "::error::the pull request body has no Agent report section"
+            exit 1
+          }
+          grep -q 'Commands run' "$RUNNER_TEMP/body.md" || {
+            echo "::error::the Agent report has no Commands run line"
+            exit 1
+          }
+          grep -q 'Tests' "$RUNNER_TEMP/body.md" || {
+            echo "::error::the Agent report has no Tests line"
+            exit 1
+          }

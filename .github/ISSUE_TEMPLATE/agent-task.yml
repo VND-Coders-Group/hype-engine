@@ -1,0 +1,100 @@
+name: Agent task
+description: One change an AI agent can implement and verify end to end.
+title: "[agent] "
+labels: ["agent"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill each field before the work starts. No code starts while the Decision or the specification is open.
+        One task is one branch and one pull request. The orchestrator packs a brief from this issue.
+
+  - type: input
+    id: goal
+    attributes:
+      label: Goal
+      description: One sentence. State the outcome, not the activity.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Links, the current behaviour and the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision
+      description: The settled design. Name the crates, the layer, the public messages and names. Write none needed when the change makes no design choice.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: The files and crates this task owns, and what it may add.
+    validations:
+      required: true
+
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Not in scope
+      description: What this task does not do. Write "nothing to exclude" if no limit applies.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: What a player, the server log, a test or a number shows when the task is done.
+    validations:
+      required: true
+
+  - type: textarea
+    id: check
+    attributes:
+      label: Check
+      description: The commands that prove the result - nextest, lint, a probe run, a client run.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: specification
+    attributes:
+      label: Specification
+      description: The path under docs/spec/, or "needed first", or "none needed" for a change without game behaviour.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: Agent role
+      description: The specialist that owns the implementation.
+      options:
+        - minigame-server
+        - content-data
+        - ecs-engine
+        - commands
+        - inventory
+        - vanilla
+        - tests
+        - docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk and rollback
+      description: What can break, how it is detected, and how to revert it.
+    validations:
+      required: true

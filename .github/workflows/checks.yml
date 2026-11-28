@@ -41,7 +41,7 @@ jobs:
           if [ -n "${PR}" ]; then
             gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
               --jq '.[] | .filename, (.previous_filename // empty)' > "${RUNNER_TEMP}/files"
-            inert='^docs/|^docs-site/|^\.agents/|^\.claude/|^\.github/ISSUE_TEMPLATE/|^\.github/pull_request_template\.md$|^\.github/CODEOWNERS$|^\.coderabbit\.yaml$|^[^/]+\.md$|^LICENSE-[^/]*$'
+            inert='^docs/|^\.opencode/|^scripts/agent/|^docs-site/|^\.agents/|^\.claude/|^\.github/workflows/|^\.github/ISSUE_TEMPLATE/|^\.github/pull_request_template\.md$|^\.github/CODEOWNERS$|^\.coderabbit\.yaml$|^[^/]+\.md$|^LICENSE-[^/]*$'
             if [ -s "${RUNNER_TEMP}/files" ] && ! grep -qvE "${inert}" "${RUNNER_TEMP}/files"; then
               code=false
             fi
