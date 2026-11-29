@@ -5,55 +5,53 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-The pipeline is documents, not code. No specification has landed yet: #4 (the hearth door
-loop) is in repair, #5 (the wilds and the first dungeon) is gated on it, and the RFD #3 is
-active again on the fix list of its second review. The season is complete — nights 01-07
-map one to one onto the seven days of the run, so no further chapter was asked of the
-showrunner. The new issue of this shift closes the last unclaimed spec on the minimum path
-below the Affliction: #6, Vetch's counter (#5 explicitly excludes the NPC trade).
+The chapter still has no product code. #5 (the wilds and the first dungeon) is implementing;
+#6 (Vetch's counter) is ready behind it. The merged hearth-door spec cannot be cited by an
+implementation issue: its Unresolved section says `None.`, and the queue gate
+`scripts/experiment/issues.py:spec_ready` accepts only `None`. #9 fixes that marker in every
+chapter spec that exists. The first code issue is next once #9 merges: the survival crate and
+the tavern spawn, citing RFD 9 and `docs/spec/hearth-door.md`.
 
 ## Next issues
 
-- #3 (active) the RFD — the retry runs on the 8 findings from the second review.
-- #4 (ready, repairing) the hearth door loop — docs/spec/hearth-door.md.
-- #5 (ready, gated on #4) the wilds and the first dungeon — docs/spec/wilds-region.md.
-- #6 (ready, gated on #5) Vetch's counter — docs/spec/trade-counter.md.
-- Next shift, when a slot frees: the ADR for the application data store, then the
-  Affliction spec for the Hark, then the first code issue of the chapter, which cites RFD 9
-  and docs/spec/hearth-door.md.
+- #5 (active) the wilds and the first dungeon — `docs/spec/wilds-region.md`.
+- #6 (ready after #5) Vetch's counter — `docs/spec/trade-counter.md`.
+- #9 (ready) make the chapter specifications pass the readiness gate.
+- Next shift: the first code issue — `mcrs_minecraft_survival`, `SurvivalPlugins` and the
+  tavern spawn. Then the ADR for the application data store, the Hark spec and the home
+  upgrade spec. Retry #10 when the minimum path has its first code issue.
+- #10 (blocked) the Linux and Windows release archives — see Blocked.
 
 ## Decisions
 
-- No live request stands in experiment/goal.md: the Live requests section holds only the
-  template, and no owner issue with the experiment label waits for adoption.
-- The third spec issue is the trade counter, not the persistence ADR: the ADR gates only
-  the first persistence write, and #4 already defers the store, while the trade is a
-  definition-of-done row with no issue. The ADR stays next in line.
-- #6 depends on #5 for the terms of Relay Nine, the copper items and the chest; it does
-  not restate the dungeon.
-- The trade data is the gap the spec must name: `VillagerTrade` in
-  crates/mcrs_minecraft_game_registries is keys-only, `ClientboundMerchantOffers` exists in
-  the protocol, and no server-side merchant screen exists. #6 states the observable
-  behaviour and leaves the crate to the implementation issue.
-- Ready queue: #4, #5, #6 — three, the limit. Nothing was closed and nothing blocked.
+- #9 is a marker fix, not a new specification. It changes one line in the Unresolved section
+  per spec and no rule. The gate itself is under `scripts/experiment/`, a protected path.
+- #10 is the owner's live request. It is recorded and deferred, not dropped: it changes
+  `.github/`, a protected path, and it is not on the minimum path. The issue carries the
+  owner's pre-approved `policy` label; retry it after the first code issue.
+- The first code issue ships only the crate, the plugin group and the tavern spawn. The
+  home, the doors, the wilds and the trade stay out, so the pull request stays under the
+  budget; the home model is decided by the next code issue with RFD 9.
+- The season stays at nights 01-07. The run lasts seven nights; a night 08 would describe
+  work the deadline cannot ship, which the goal forbids as a stub.
+- #5 and #6 now name the exact `None` marker in their acceptance.
 
 ## Risks
 
-- The supervisor's jobs fail with `provider.go-limit` (OpenCode Go monthly limit, 429,
-  reset in 8 days — after the deadline). Every job since 14:50 UTC has produced zero
-  output, and #4 plus #3 both show as active in different state files while neither has a
-  pushed branch. No planning decision can fix a provider limit; the run needs a model
-  the limit does not cover, or the owner turns on Extra Usage. Recorded on the dashboard.
-- The base branch is lint-red by one line of the owner's harness: a trailing comment at
-  `scripts/experiment/autopilot.py:1245`. The path is protected, so no issue of this run
-  can fix it; `docs/`-only pull requests skip the lint and keep merging.
-- Nothing consumes `UseItemOnRequest` today except `BlockPlacePlugin`; the door plugin
-  must coexist with it.
-- A trade spec that names a merchant screen the engine lacks sends the implementer back;
-  the notes on #6 name the one seam to check first.
-- The Hark hunts by sound: a noise model for the wilds is a research step before the
-  Affliction specification is final.
+- #9 is one line, but until it lands no implementation issue can cite the merged spec and no
+  code starts.
+- #5 or #6 may finish with `None.` before #9 runs; #9 covers the spec files that exist when
+  it runs, and the next shift adds any marker it missed.
+- The first code issue is the largest yet: a new crate, the root composition, data-pack
+  dimensions and the tavern shape. If it grows past 1000 lines, split the home and the doors
+  out before the pull request.
+- The tavern spawn depends on the dimension bake and the spawn override; a flow test with the
+  production systems is the evidence, not a manual client run.
+- The release workflow cannot be validated locally because `actionlint` is not installed;
+  #10 waits for a `workflow_dispatch` run after it is retried.
 
 ## Blocked
 
-None.
+- #10: deferred, not dropped. It changes `.github/`, a protected path, and is not on the
+  minimum path. The owner's request pre-approves the `policy` label; retry it after the first
+  code issue merges, when the queue is light.
