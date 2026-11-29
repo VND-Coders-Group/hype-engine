@@ -46,6 +46,11 @@ if ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! git config user.email >/dev/null 2>&1; then
+  echo "bootstrap: set git user.name and user.email; see docs/project/experiment/runbook.md" >&2
+  exit 1
+fi
+
 scripts/experiment/install-hooks.sh
 python3 scripts/experiment/issues.py labels
 

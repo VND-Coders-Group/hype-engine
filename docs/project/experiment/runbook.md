@@ -35,7 +35,14 @@ file.
 ~~~sh
 gh auth login
 opencode auth login
+
+login=$(gh api user --jq .login)
+id=$(gh api user --jq .id)
+git config user.name "$login"
+git config user.email "$id+$login@users.noreply.github.com"
 ~~~
+
+Set EXPERIMENT_MODEL in experiment/config.env to the model you authenticated.
 
 ## Clone the experiment branch
 
