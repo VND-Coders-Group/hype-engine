@@ -33,7 +33,16 @@ RUN_FILE = STATE / "run.json"
 RUN_LABEL = "experiment"
 DASHBOARD_LABEL = "experiment-dashboard"
 STAGES = ("exp-ready", "exp-active", "exp-review", "exp-ship", "exp-blocked", "exp-done")
-PROTECTED = (".github/", "xtask/", ".config/", "clippy.toml", "AGENTS.md")
+PROTECTED = (
+    ".github/",
+    "xtask/",
+    ".config/",
+    "clippy.toml",
+    "AGENTS.md",
+    "scripts/experiment/",
+    ".opencode/",
+    "experiment/goal.md",
+)
 
 
 def utcnow() -> datetime:

@@ -111,6 +111,8 @@ next. The final release carries the retrospective and the demo.
 
 - The experiment branch is the only base for a pull request. The supervisor refuses main.
 - A pre-push hook rejects a push to main and a non-fast-forward update.
+- A worker issue does not change the harness, the agents or the goal. The supervisor blocks a
+  diff that touches them unless the issue carries the policy label and the owner agreed.
 - The shipper is the only role with git push. The implementers deny it.
 - The autopilot and the shipper deny gh pr merge. pr-land is the only merge path.
 - The supervisor stops a step that runs longer than the step timeout in the goal. The
