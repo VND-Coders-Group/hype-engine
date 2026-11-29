@@ -32,6 +32,13 @@ KINDS = ("spec", "implementation", "docs", "ops")
 STAGES = ("exp-ready", "exp-active", "exp-review", "exp-ship", "exp-blocked", "exp-done")
 
 LABELS = {
+    "agent": ("1d76db", "Work prepared by an AI agent"),
+    "no-issue": ("ededed", "A small fix without an issue"),
+    "large-change": ("d93f0b", "More than 1000 added lines, agreed in the issue"),
+    "multi-crate": ("fbca04", "More than one crate group, agreed in the issue"),
+    "policy": ("b60205", "A change to a policy file"),
+    "needs-spec": ("5319e7", "The behaviour needs a specification first"),
+    "ready-to-merge": ("0e8a16", "Reviewed and green; pr-land may run"),
     "experiment": ("1d76db", "Belongs to the autonomous week"),
     "experiment-dashboard": ("0e8a16", "The live dashboard of the run"),
     "exp-ready": ("c2e0c6", "Ready for a worker"),
