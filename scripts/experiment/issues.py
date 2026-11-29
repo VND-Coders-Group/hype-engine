@@ -69,6 +69,26 @@ def ensure_labels(cfg: h.Config) -> None:
         )
 
 
+def spec_ready(path: Path) -> bool:
+    if not path.exists():
+        return False
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if re.search(
+        r"(?im)^\s*(?:[-*]\s*)?\*{0,2}Provenance:\*{0,2}\s*source_suggested\b",
+        text,
+    ):
+        return False
+    match = re.search(
+        r"^##\s+(?:\d+\.\s*)?Unresolved\s*\n+(.*?)(?=^## |\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if not match:
+        return True
+    body = re.sub(r"[-*\s]+", "", match.group(1)).lower()
+    return body in ("", "none")
+
+
 def _as_list(value: Any) -> list[str]:
     if isinstance(value, list):
         return [str(item).strip() for item in value if str(item).strip()]
@@ -218,6 +238,8 @@ def validate(data: dict[str, Any], cfg: h.Config) -> None:
             errors.append("an implementation issue needs a path under docs/spec/")
         elif not (h.ROOT / specification).exists():
             errors.append(f"the specification {specification} does not exist in the tree")
+        elif not spec_ready(h.ROOT / specification):
+            errors.append(f"the specification {specification} has open questions")
     elif kind == "spec":
         if specification.lower() not in ("this issue writes it", "this issue writes the specification"):
             errors.append("a spec issue must say: this issue writes the specification")
@@ -277,7 +299,7 @@ def ready(cfg: h.Config) -> list[dict[str, Any]]:
         labels = item["labels"]
         if "exp-ready" not in labels or "exp-active" in labels or "exp-blocked" in labels:
             continue
-        if item["kind"] == "implementation" and not (h.ROOT / item["specification"]).exists():
+        if item["kind"] == "implementation" and not spec_ready(h.ROOT / item["specification"]):
             continue
         if item["kind"] not in KINDS:
             continue

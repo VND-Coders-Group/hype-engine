@@ -60,6 +60,18 @@ class DiffTest(unittest.TestCase):
 
 
 class IssueTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.spec = h.ROOT / "docs/spec/experiment-queue-test.md"
+        cls.spec.write_text(
+            "# Queue test\n\n## 1. Rules\n\nA rule.\n\n## 2. Unresolved\n\nnone\n",
+            encoding="utf-8",
+        )
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.spec.unlink(missing_ok=True)
+
     def data(self) -> dict[str, object]:
         return {
             "title": "[agent] Add the queue resource",
@@ -73,7 +85,7 @@ class IssueTest(unittest.TestCase):
             "non_goals": ["No match start."],
             "acceptance": ["Two players join; the queue holds both."],
             "check": ["cargo nextest run -p mcrs"],
-            "specification": "docs/spec/status.md",
+            "specification": "docs/spec/experiment-queue-test.md",
             "depends_on": [3],
             "risk": "Revert the commit.",
         }
@@ -105,6 +117,18 @@ class IssueTest(unittest.TestCase):
         self.assertEqual(parsed["area"], "queue")
         self.assertEqual(parsed["depends_on"], [3])
         self.assertIn("cargo nextest run -p mcrs", parsed["check"])
+
+    def test_spec_ready(self) -> None:
+        self.assertTrue(issues.spec_ready(self.spec))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "open.md"
+            path.write_text("# Open\n\n## Unresolved\n\n- a question\n", encoding="utf-8")
+            self.assertFalse(issues.spec_ready(path))
+            path.write_text(
+                "# Open\n\n- **Provenance:** source_suggested.\n",
+                encoding="utf-8",
+            )
+            self.assertFalse(issues.spec_ready(path))
 
     def test_spec_issue(self) -> None:
         value = self.data()
