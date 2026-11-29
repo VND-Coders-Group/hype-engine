@@ -15,7 +15,7 @@ The base branch is {{BASE}}. The deadline is {{DEADLINE}}. The queue has {{READY
 {{ACTIVE}} active and {{BLOCKED}} blocked issues. You may create at most {{MAX_NEW}} new
 issues in this shift, and the ready queue must stay at or below {{MAX_READY}}.
 
-Your shift has three parts.
+Your shift has four parts.
 
 ## 1. The story
 
@@ -26,8 +26,19 @@ scope. If the season already exists, ask the showrunner for the next chapter onl
 
 ## 2. The plan
 
-Read the queue and the merged work. Decide the next small steps that move the definition of
-done forward. Prefer a specification first, then the implementation, then the evidence. Do
+First read the Live requests section of experiment/goal.md. Ignore the example in the code
+block. For each real request that is not already covered by an open issue or a pull request,
+create an issue in this shift. A new behaviour gets a specification issue first. Do not
+silently drop a request. If a request conflicts with a constraint, create a blocked issue
+and say why. An owner-created GitHub issue with the experiment label is also a request;
+adopt it into the queue if it is not there.
+
+A live request is a first-class issue, but the minimum of the goal stays the acceptance.
+Schedule a request that is not on the minimum path after the minimum or when the queue is
+light. If the request is large, split it and put the pieces in dependency order.
+
+Then read the queue and the merged work. Decide the next small steps that move the definition
+of done forward. Prefer a specification first, then the implementation, then the evidence. Do
 not create an implementation issue whose specification does not exist in the tree.
 
 For every new issue, write a JSON file under experiment/state/issues/ and create it with:

@@ -94,6 +94,13 @@ product code exists.
 
 The dashboard is updated every ten minutes and after each state change.
 
+## New requests
+
+Edit experiment/goal.md as the hype user. Add a heading `### Request: <title>` and the
+player-visible result. The supervisor commits the goal and the next planning shift creates
+the issue. You can also open a GitHub issue with the agent template and the experiment, run
+and ready labels.
+
 ## Stop
 
 ~~~sh

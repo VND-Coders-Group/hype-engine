@@ -12,6 +12,8 @@ recorded in docs/project/decisions/0002-autonomous-week.md.
 
 - experiment/goal.md is the only input the owner writes. It has a status line, a mission, a
   definition of done, constraints, non-goals and a duration.
+- The owner can add a request under Live requests in experiment/goal.md. The autopilot turns
+  it into an issue at the next planning shift; a request is not silently dropped.
 - The run starts when the status is ready. It stops at the end of the duration, on the stop
   switch, or when the supervisor cannot continue.
 - The output is the experiment branch, one dashboard issue and a release for each night.
