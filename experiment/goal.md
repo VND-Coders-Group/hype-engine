@@ -4,8 +4,8 @@ status: ready
 run: week-1
 base_branch: experiment/week-1
 duration: 7d
-max_workers: 1
-max_ready: 3
+max_workers: 2
+max_ready: 4
 max_cost_usd: 200
 step_timeout: 6h
 plan_interval: 4h
