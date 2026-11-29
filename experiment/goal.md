@@ -1,6 +1,6 @@
 # Experiment goal
 
-status: draft
+status: ready
 run: week-1
 base_branch: experiment/week-1
 duration: 7d
