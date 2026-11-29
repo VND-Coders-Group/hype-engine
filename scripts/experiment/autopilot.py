@@ -121,12 +121,6 @@ class Supervisor:
     def tick(self) -> None:
         if self.state.get("finished"):
             return
-        now = h.utcnow()
-        backoff = self.state.get("backoff_until")
-        if backoff and now < h.parse_time(backoff):
-            self.poll_jobs()
-            h.save_state(self.state)
-            return
         self.maybe_baseline()
         self.poll_jobs()
         self.maybe_plan()
@@ -781,7 +775,10 @@ Ship report: {directory / 'ship.md'}
     def maybe_plan(self) -> None:
         if "plan" in self.state.get("aux", {}):
             return
+        backoff = self.state.get("backoff_until")
         now = h.utcnow()
+        if backoff and now < h.parse_time(backoff):
+            return
         last = self.state.get("last_plan_at")
         if last and now - h.parse_time(last) < self.cfg.plan_interval:
             idle = not self.state.get("active")
