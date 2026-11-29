@@ -1,7 +1,7 @@
 # RFD 9: The survival chapter server
 
 - Authors: kollakek1
-- State: accepted
+- State: prediscussion
 - Labels: survival
 
 This RFD names where the survival chapter lives: the crate that holds its plugins, the composition in
@@ -12,7 +12,7 @@ that agreement.
 
 The owner set the direction in issue #3: one survival game on top of the vanilla plugin group, with
 two candidate homes for the code. An agent researched this tree and wrote the text. Each detail that
-the owner did not fix is marked proposed. The owner's mandate pre-approves Option B; this RFD is the record.
+the owner did not fix is marked proposed. The shape is proposed for the owner to decide.
 
 `docs/project/experiment/season.md` owns the player-facing surface: the name of the season, of the
 tavern, of the creatures and of the NPCs, and one chapter for each night. This RFD decides only where
@@ -50,7 +50,7 @@ These are facts of this tree, read at the base of the branch. Each row names its
 | No application data store exists today. A per-player component can ride `PersistedAppExt::register_persisted` into the player file under static keys, with a scope that chooses travel-only or the file. | `crates/mcrs_minecraft_engine/src/persistence.rs` |
 | The repository data pack is `assets/mcrs/datapacks/mcrs`, "mcrs server data". `REPOSITORY_PACKS` names it and `beta`, and the default server enables both. A repository pack keeps its namespaces at the pack root. | `assets/mcrs/datapacks/mcrs/pack.mcmeta`, `crates/mcrs_minecraft_datapack/src/root.rs`, `crates/mcrs_minecraft_server/src/lib.rs` |
 | A command is registered on the `VanillaCommands` set with `AppCommandsExt::add_command(build, handler)`. Commands are added after `CommandPlugin` and before the app finishes. | `crates/mcrs_minecraft_command_engine/src/app_commands.rs`, `crates/mcrs_minecraft_command_vanilla/src/plugin.rs` |
-| No crate of this fork exists today. Layer 5 holds the `mcrs_minecraft_vanilla_*` behaviour crates and the group `mcrs_minecraft_server`. | `docs/crates.md` |
+| No crate of this fork exists today. Layer 5 holds the `mcrs_minecraft_vanilla_*` behaviour crates and the group `mcrs_minecraft_server`. | `AGENTS.md`, "Layers"; `docs/crates.md`, sections "server" and "vanilla" |
 
 Nothing in this RFD rests on a measurement: no code of the chapter exists yet, so no cost of a model
 was measured, not of the tick, not of the memory, not of the save. A specification of the chapter
@@ -215,8 +215,9 @@ issue, not by silence.
 ### Migration
 
 The work is new; nothing moves. The first code issue creates the crate with the group and one
-member, adds its line to `docs/crates.md`, and composes the group in `serve()` in the same pull
-request. Each later issue adds a member. Revert is one line of composition and one crate.
+member, regenerates `docs/crates.md` with `cargo run -p xtask -- crate-map`, and composes the group
+in `serve()` in the same pull request. Each later issue adds a member. Revert is one line of
+composition and one crate.
 
 ## What would reopen this
 
