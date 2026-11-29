@@ -1,18 +1,19 @@
 # RFD 9: The survival chapter server
 
 - Authors: kollakek1
-- State: prediscussion
+- State: published
 - Labels: survival
 
 This RFD names where the survival chapter lives: the crate that holds its plugins, the composition in
 the `mcrs` server app, the data pack that carries the tavern, the homes and the wilds, and the
 commands that the final release demos. Read it before the first code issue of the chapter.
-`experiment/goal.md` fixes the loop and forbids a new crate without the owner and an RFD; this RFD is
-that agreement.
+`experiment/goal.md` fixes the loop, and its Owner mandate delegates each decision of the run to the
+AI; this RFD is the record of the choice.
 
 The owner set the direction in issue #3: one survival game on top of the vanilla plugin group, with
-two candidate homes for the code. An agent researched this tree and wrote the text. Each detail that
-the owner did not fix is marked proposed. The shape is proposed for the owner to decide.
+two candidate homes for the code. An agent researched this tree and wrote the text. The owner's
+mandate delegates each detail that the owner did not fix to this run, and the recommendation names
+each one.
 
 `docs/project/experiment/season.md` owns the player-facing surface: the name of the season, of the
 tavern, of the creatures and of the NPCs, and one chapter for each night. This RFD decides only where
@@ -25,11 +26,11 @@ group: a shared tavern that is the spawn and the respawn point, a personal home 
 door, a generated wilderness with a dungeon, an NPC with a data-driven trade and a copper turn-in,
 one original hostile creature, and persistence across a restart.
 
-The first code issue of the chapter needs one shape that the owner agreed to: which crate holds the
-plugins, how the server app composes them, where the content lives, and which commands the release
-demos. Until that shape exists, no code issue of the chapter can cite anything, and the constraint of
-the goal stops each one: no new crate without the owner and an RFD. This RFD proposes the shape and
-asks the owner to accept it or to name another.
+The first code issue of the chapter needs one shape: which crate holds the plugins, how the server
+app composes them, where the content lives, and which commands the release demos. Until that shape
+exists, no code issue of the chapter can cite anything, and the constraint of the goal stops each
+one: a new crate needs an RFD that records the choice. This RFD proposes the shape and records the
+determination.
 
 ## What is known
 
@@ -42,14 +43,15 @@ These are facts of this tree, read at the base of the branch. Each row names its
 | The binary may read its settings from the environment; that exemption belongs to the binary alone. | `src/main.rs`, lines 1 to 4 |
 | `MinecraftServerPlugins` is a plugin group. A member is removed from the built group with `disable::<T>()`; the app removes the vanilla mob brain this way when `mob_ai` is off. | `crates/mcrs_minecraft_server/src/lib.rs`, `src/main.rs` |
 | Dimensions come from the data pack. `bake_dimensions` bakes the list from the dimensions that the plugin gives, from the save, or from the named preset, and merges the loaded `minecraft:dimension` registry into it. | `crates/mcrs_minecraft_engine_server/src/world_options.rs`, `crates/mcrs_minecraft_game_registries/src/dimension.rs` |
-| `bake` requires the overworld first; `bake_list` takes any order. The join code takes the first dimension of the baked list. | `crates/mcrs_minecraft_game_registries/src/dimension.rs`, `crates/mcrs_minecraft_engine/src/consume_inbound_player_spawn.rs` |
+| `bake` requires the overworld first; `bake_list` takes any order. The join code takes the first dimension of the baked list for a player without a saved dimension. | `crates/mcrs_minecraft_game_registries/src/dimension.rs`, `crates/mcrs_minecraft_engine/src/coordinator/join.rs` |
 | Travel between dimensions is the public message `ChangeDimensionRequest { player, to, transform }`. The respawn flow writes it when the respawn dimension differs from the current one. | `crates/mcrs_minecraft_engine_world/src/entity/player/mod.rs`, `crates/mcrs_minecraft_engine_player_vitals/src/respawn_players.rs` |
 | A right-click on a block face is the public message `UseItemOnRequest { entity, hand, block_pos, face, cursor, sequence }`. A dimension plugin reads it with a `MessageReader` and orders itself after the block breaks. | `crates/mcrs_minecraft_engine/src/use_item_on_request.rs`, `crates/mcrs_minecraft_vanilla_block_place/src/block_place_plugin.rs` |
-| `DimensionWorldsPlugin.spawn` becomes the resource `SpawnOverride`: the join position of a player without a saved position. While the override is set, the saved dimension has no part in the join. | `crates/mcrs_minecraft_engine_server/src/dimension_worlds_plugin.rs`, `crates/mcrs_minecraft_engine/src/spawn_override.rs`, `crates/mcrs_minecraft_engine_server/src/configuration.rs` |
+| `DimensionWorldsPlugin.spawn` becomes the resource `SpawnOverride`: the join position of every joining player, over the position in the player file. While the override is set, the saved dimension has no part in the join. | `crates/mcrs_minecraft_engine_server/src/dimension_worlds_plugin.rs`, `crates/mcrs_minecraft_engine/src/spawn_override.rs`, `crates/mcrs_minecraft_engine_server/src/configuration.rs` |
 | The respawn point is the resource `SavedSpawn`, which holds `RespawnData { dimension, pos, yaw, pitch }` from the world save. A first start writes the default: the overworld at `[0, 0, 0]`. The vanilla respawn returns a dead player there and falls back to the overworld. | `crates/mcrs_minecraft_engine/src/saved_spawn.rs`, `crates/mcrs_minecraft_save/src/level.rs`, `crates/mcrs_minecraft_engine/src/world_state.rs`, `crates/mcrs_minecraft_engine_server/src/world_options.rs`, `crates/mcrs_minecraft_vanilla_respawn/src/spawn_site.rs` |
 | No application data store exists today. A per-player component can ride `PersistedAppExt::register_persisted` into the player file under static keys, with a scope that chooses travel-only or the file. | `crates/mcrs_minecraft_engine/src/persistence.rs` |
 | The repository data pack is `assets/mcrs/datapacks/mcrs`, "mcrs server data". `REPOSITORY_PACKS` names it and `beta`, and the default server enables both. A repository pack keeps its namespaces at the pack root. | `assets/mcrs/datapacks/mcrs/pack.mcmeta`, `crates/mcrs_minecraft_datapack/src/root.rs`, `crates/mcrs_minecraft_server/src/lib.rs` |
 | A command is registered on the `VanillaCommands` set with `AppCommandsExt::add_command(build, handler)`. Commands are added after `CommandPlugin` and before the app finishes. | `crates/mcrs_minecraft_command_engine/src/app_commands.rs`, `crates/mcrs_minecraft_command_vanilla/src/plugin.rs` |
+| A command changes a player only through `Worlds::teleport`, which a travel effect reaches after `AppCommandsExt::add_command_effect`. The call updates `CommandTargets`; a handler that writes `ChangeDimensionRequest` itself leaves the target state stale. | `crates/mcrs_minecraft_command_engine/src/worlds.rs`, `crates/mcrs_minecraft_command_engine/src/app_commands.rs`, `docs/command-dimensions.md` |
 | No crate of this fork exists today. Layer 5 holds the `mcrs_minecraft_vanilla_*` behaviour crates and the group `mcrs_minecraft_server`. | `AGENTS.md`, "Layers"; `docs/crates.md`, sections "server" and "vanilla" |
 
 Nothing in this RFD rests on a measurement: no code of the chapter exists yet, so no cost of a model
@@ -63,8 +65,8 @@ states its own measurement where one of its rules depends on one.
 The chapter's plugins are modules of the root package, and `serve()` composes them beside the vanilla
 group.
 
-For: no new crate, so the constraint of the goal needs no exception. The chapter has one consumer,
-this binary. The package already holds server-flow tests under `tests/it`.
+For: no new crate, so the crate map and the composition stay as they are. The chapter has one
+consumer, this binary. The package already holds server-flow tests under `tests/it`.
 
 Against: the root package declares one target, the binary, and no library. Code under its `src/` is
 importable by nothing, so the chapter's systems could not be driven with `App::update` and the
@@ -85,8 +87,7 @@ systems directly, and the binary keeps only the composition. The crate matches t
 `AGENTS.md` gives to gameplay: removable plugins that wire behaviour into the engine. The group is the
 unit that a later chapter replaces or removes.
 
-Against: a new crate, which the goal forbids without the owner and an RFD. This RFD is the agreement
-that pays for it.
+Against: a new crate. The Owner mandate pre-approves it; this RFD records why the chapter needs it.
 
 ### Shapes that were ruled out
 
@@ -100,7 +101,7 @@ that pays for it.
 ## The recommendation
 
 Option B. The rest of this section states the recommendation in the detail that the owner did not fix;
-each such detail is proposed.
+each such detail is this run's choice.
 
 ### The crate
 
@@ -112,7 +113,8 @@ The files, one plugin each, flat in `src/` and named after the primary item:
 
 | File | Owns |
 |---|---|
-| `src/lib.rs` | the mod lines, the re-exports, and the group `SurvivalPlugins` |
+| `src/lib.rs` | the mod lines and the re-exports |
+| `src/survival_plugins.rs` | the plugin group `SurvivalPlugins` |
 | `src/tavern.rs` | the tavern: the shared hearth, the spawn and the respawn point |
 | `src/home.rs` | the home: the private place behind the tavern door, its ownership and its upgrades |
 | `src/wilds.rs` | the wilds: the generated region, the way out and the way back |
@@ -156,8 +158,10 @@ The chapter writes no engine code. It uses the public points that exist today:
 
 - a right-click on a door block arrives as the public message `UseItemOnRequest`; a dimension plugin
   of the chapter reads it with a `MessageReader`, as the vanilla block place does;
-- the doors and the demo commands move a player with the public message `ChangeDimensionRequest`,
-  which the respawn flow already uses the same way;
+- the doors move a player with the public message `ChangeDimensionRequest`, which the respawn flow
+  already writes the same way;
+- the demo commands travel through `Worlds::teleport`, which a travel effect of the command reaches
+  after `AppCommandsExt::add_command_effect` registers it; the call updates `CommandTargets`;
 - the spawn and the respawn point come from the composition: `DimensionWorldsPlugin.spawn` gives the
   join position through `SpawnOverride`, and `SavedSpawn` names the dimension and the position of the
   respawn;
@@ -174,10 +178,10 @@ requires. This RFD names the home of the code, not the rules.
 The tavern, the homes and the wilds ship in the repository data pack `assets/mcrs/datapacks/mcrs`,
 under its `mcrs` namespace:
 
-- the dimensions: `mcrs/dimension/<key>.json`, with the proposed keys `mcrs:tavern`, `mcrs:home` and
+- the dimensions: `mcrs/dimension/<key>.json`, with the keys `mcrs:tavern`, `mcrs:home` and
   `mcrs:wilds`;
-- the dimension types, the biomes, the structures and the world presets of the wilds: the
-  `mcrs/worldgen/` folders;
+- the dimension types: `mcrs/dimension_type/<key>.json`, one file for each dimension;
+- the biomes, the structures and the world presets of the wilds: the `mcrs/worldgen/` folders;
 - the loot, the tags and the other content: the matching registry folders of the same namespace.
 
 The pack is enabled by default in every start of the server, so the chapter works from a scratch
@@ -193,13 +197,17 @@ answers, the files live in this pack and the code lives in this crate.
 
 ### The demo commands
 
-The final release demos the loop with three travel commands, each with a permission level:
+The final release demos the loop with three travel commands, each a player command of permission
+level `All`:
 
-| Command | Moves the player to | Demos |
-|---|---|
-| `/tavern` | the tavern hearth | the spawn, the return step of the loop, and the place that a death returns the player to |
-| `/home` | the player's own home | the home exists and is personal |
-| `/wilds` | the wilds | the generated region is reachable |
+| Command | Moves the player to | Demos | Permission level |
+|---|---|---|
+| `/tavern` | the tavern hearth | the spawn, the return step of the loop, and the place that a death returns the player to | `All` |
+| `/home` | the player's own home | the home exists and is personal | `All` |
+| `/wilds` | the wilds | the generated region is reachable | `All` |
+
+Each handler emits a travel effect, and the effect calls `Worlds::teleport`. A handler does not write
+`ChangeDimensionRequest` itself, because the command target state then goes stale.
 
 The doors stay the centre of the loop; the commands are the shortcuts of the demo run. The showrunner
 owns the wording. The evidence of the final release records the exact list. More commands come by an
@@ -228,11 +236,13 @@ composition and one crate.
 - A consumer needs the chapter composed in one unit with the vanilla group, swapped per world. The
   composition then moves from `serve()` into the settings of the world, and the composition point of
   this RFD is wrong.
+- The owner removes the chapter, or one of its parts, as a feature request under Live requests in the
+  goal. The determination then changes, and a dated note records it.
 
 ## Objections
 
-The review pass of RFD 1 has not run on this text. Its objections go here before the state moves to
-discussion.
+The second-agent pass of RFD 1 ran on this text. Its findings were corrections of fact and of
+wording, and this text holds them. No objection to option B stands.
 
 ## References
 
@@ -246,10 +256,10 @@ discussion.
 
 ## Open questions
 
-1. The home of the chapter code. This RFD recommends option B: one new layer-5 crate
-   `mcrs_minecraft_survival`, its group composed in `serve()` beside the vanilla group, its content
-   in the repository pack `assets/mcrs/datapacks/mcrs`, and the demo commands `/tavern`, `/home` and
-   `/wilds`. The owner accepts this shape, or names another: option A, another crate, another split.
-   The answer may also change a proposed name: the crate, the group, a file, a data key or a command.
-   Until the owner answers, no code issue of the chapter starts; the queue carries the chapter's
-   specifications and the ADR of the application data store.
+None. The determination is made by this run under the Owner mandate of `experiment/goal.md` (commit
+`4d2d62e9f`): the owner delegates every decision of the run to the AI, and the RFD is the record, not
+a gate. This RFD chooses option B: one new layer-5 crate `mcrs_minecraft_survival`, its group
+`SurvivalPlugins` composed in `serve()` beside the vanilla group, its content in the repository pack
+`assets/mcrs/datapacks/mcrs`, and the demo commands `/tavern`, `/home` and `/wilds`. The
+recommendation stands. The owner reopens the decision only as a feature request under Live requests in
+the goal: the removal of the chapter or of one of its parts.
