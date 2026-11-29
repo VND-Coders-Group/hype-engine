@@ -356,8 +356,14 @@ def main(argv):
     if reviewed is not None and not re.fullmatch(r"[0-9a-f]{40}", reviewed.sha):
         print(f"pr-land: expected a full commit sha, not {reviewed.sha}", file=sys.stderr)
         return 1
-    if allowed is None:
-        allowed = os.environ.get("PR_LAND_ALLOWED_BASE")
+    env_allowed = os.environ.get("PR_LAND_ALLOWED_BASE")
+    if allowed is not None and env_allowed is not None and allowed != env_allowed:
+        print(
+            f"pr-land: --base {allowed} conflicts with PR_LAND_ALLOWED_BASE {env_allowed}",
+            file=sys.stderr,
+        )
+        return 1
+    allowed = env_allowed or allowed
     try:
         land(number, reviewed, allowed)
     except Stop as stop:
