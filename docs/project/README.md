@@ -1,14 +1,14 @@
-# The minigame server
+# The survival game server
 
 This repository is a private fork of [mcrs](https://github.com/andreypfau/mcrs) for a
-server-side minigame project. Upstream crates stay generic. The game lives in the
+persistent survival game. Upstream crates stay generic. The game lives in the
 application layer and in data.
 
 ## Scope
 
 - Server only. The rendering and client crates are upstream dependencies, not a target.
 - Minecraft Java Edition, the snapshot in `assets/minecraft/version.json`.
-- Game modes, a lobby, arenas, events, commands, chat, server-side menus and data-driven content.
+- The tavern hub, a personal home, the wilds, dungeons, the Affliction, events, commands, chat, server-side menus and data-driven content.
 - No new crate and no new dependency without an RFD.
 
 ## Where the code lives
@@ -30,7 +30,7 @@ when it is generic and an issue or a specification says so.
 
 1. `AGENTS.md` - repository rules, layers, ECS and clean-room.
 2. `docs/project/agent-guide.md` - how agents work here.
-3. `docs/project/architecture.md` - how a minigame plugs into the engine.
+3. `docs/project/architecture.md` - how a chapter plugs into the engine.
 4. `docs/project/workflow.md` - issue to merged pull request.
 5. `docs/project/roadmap.md` - the order of work.
 6. `docs/project/experiment/README.md` - the one-week autonomous run on

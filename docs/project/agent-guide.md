@@ -14,7 +14,7 @@ In scope:
 
 - Gameplay plugins, the tavern hub, the home, the wilds, the dungeon, NPCs, events, scoring.
 - Commands, chat, server-side menus and inventory transactions.
-- Data pack content: kits, arenas, loot, recipes, worldgen presets.
+- Data pack content: dungeons, loot, recipes, trades, the bestiary, worldgen presets.
 - Tests, fixtures, documentation and the agent workflow.
 
 Out of scope unless an issue says otherwise:

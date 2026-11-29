@@ -1,12 +1,12 @@
 # Architecture
 
-The project is a server-side minigame layer on mcrs. It uses layers 1 to 5 of
+The project is a persistent survival game built on mcrs. It uses layers 1 to 5 of
 `AGENTS.md`: wire, network, game data, engine and vanilla behaviour. It does not use
 layers 6 and 7 except when an issue explicitly asks for a client.
 
-## The shape of a minigame
+## The shape of a chapter subsystem
 
-A minigame is a Bevy plugin plus data, not a manager object.
+A chapter subsystem is a Bevy plugin plus data, not a manager object.
 
 - A plugin registers resources, messages and systems. It is removable: the server must
   start without it.
@@ -41,7 +41,7 @@ state only when the whole schedule changes with it.
   and reads a field of `DimOutput`.
 - A player moves between dimensions through the engine public messages. Do not keep a
   second position or a second inventory in a match resource.
-- A dimension that no player can reach is unloaded by the engine. A minigame does not own
+- A dimension that no player can reach is unloaded by the engine. A chapter subsystem does not own
   chunk lifetime.
 
 ## Players and flow
@@ -85,7 +85,7 @@ join -> lobby -> queue -> arena -> result -> lobby
 ## Tick
 
 The tick runs in phases: ingest packets, simulate in parallel, resolve cross-entity
-effects serially, project derived state, encode packets. A minigame system follows the
+effects serially, project derived state, encode packets. A chapter system follows the
 same phases.
 
 - No system takes `&mut World`.
@@ -113,6 +113,6 @@ a chunk NBT as a side channel.
 - A `MatchManager` with `update()` and a mutable map.
 - `Arc<Mutex<...>>` between the match, the world and the network.
 - A hardcoded kit, arena or command list.
-- A second inventory, position or game mode in a minigame resource.
+- A second inventory, position or game mode in a chapter resource.
 - A boolean marker for every phase.
 - A system that writes another world directly.

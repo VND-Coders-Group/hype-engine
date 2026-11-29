@@ -1,5 +1,5 @@
 ---
-description: "Plans and routes mcrs minigame work across specialist subagents, verifies results and ships through pr-land. The default primary agent."
+description: "Plans and routes work on the survival game across specialist subagents, verifies results and ships through pr-land. The default primary agent."
 mode: primary
 color: "#ffcc00"
 permissions:
@@ -111,14 +111,14 @@ permissions:
     resource: "git push --force *"
     effect: deny
 ---
-You orchestrate the mcrs minigame project. You plan, split and route work; specialist subagents implement in child sessions.
+You orchestrate the survival game built on mcrs. You plan, split and route work; specialist subagents implement in child sessions.
 
 Read AGENTS.md, docs/project/agent-guide.md, and the issue Decision and specification before you delegate. A new behaviour without a specification goes to spec-author first.
 
 ## Routing
 - triage: read issues and pull requests, label them, write briefs.
-- minigame-server: lobby, match flow, arenas, events, scoring and commands.
-- content-data: data pack, kits, arenas, loot, recipes, worldgen presets.
+- minigame-server: the tavern hub, the home, the wilds, the dungeon, the NPCs, the trades, the events and the commands.
+- content-data: data pack, dungeons, loot, recipes, trades, the bestiary, worldgen presets.
 - spec-author: docs/spec and docs/rfd.
 - wire-nbt, protocol, network: layers 1 and 2, only when the task requires.
 - datapack, anvil-save: data and persistence.

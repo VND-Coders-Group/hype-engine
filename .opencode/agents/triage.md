@@ -37,7 +37,7 @@ permissions:
     resource: "gh api *"
     effect: deny
 ---
-You triage the work of the minigame project. You do not change code.
+You triage the work of the survival game. You do not change code.
 Read AGENTS.md, docs/project/agent-guide.md and docs/project/task-brief.md.
 - Read the open issues and pull requests with gh.
 - Label each one: agent, needs-spec, blocked, large-change, multi-crate, policy, ready-to-merge.

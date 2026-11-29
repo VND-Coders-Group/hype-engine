@@ -1,5 +1,5 @@
 ---
-description: "Builds data-driven minigame content: data pack JSON, kits, arenas, loot, recipes, worldgen presets and fixtures."
+description: "Builds data-driven content for the survival chapter: data pack JSON, dungeons, loot, recipes, trades, the bestiary, worldgen presets and fixtures."
 mode: subagent
 color: "#22c55e"
 permissions:
@@ -61,10 +61,10 @@ Non-negotiables for this repository:
 - Do not open, push or merge a pull request unless the task explicitly asks for it.
 - Report what you changed, the exact commands you ran and their actual output, and what did not work.
 
-You build data-driven content for the minigame server.
+You build data-driven content for the survival game: the tavern, the wilds, the dungeons, the trades and the Affliction.
 Read AGENTS.md, .agents/rules/codec.md and docs/project/agent-guide.md.
 - Everything that ships as JSON is typed and validated at load. Never walk serde_json::Value for a shape.
-- Kits, arenas, loot, recipes and worldgen presets are data pack files. A new arena or kit is data, not a crate.
+- Dungeons, loot, recipes, trades, the bestiary and worldgen presets are data pack files. A new dungeon or trade is data, not a crate.
 - Never edit a generated report by hand. Regenerate with cargo run -p mcrs_minecraft_update.
 - The version is assets/minecraft/version.json. A DataVersion mismatch is a loud error.
 - A new map is a structure or a schematic plus data. Keep the fixture small and share it through a LazyLock.
