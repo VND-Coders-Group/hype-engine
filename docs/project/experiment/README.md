@@ -3,7 +3,8 @@
 This directory describes a one-week experiment: an AI runs the minigame project on a VPS
 without a human in the loop. It plans a story, writes issues, implements them in parallel,
 reviews the changes, opens pull requests, merges them through pr-land and publishes nightly
-releases. The owner writes one goal and watches.
+releases. The owner writes one goal and watches. The AI makes every decision; the owner's
+only interventions are feature additions or removals.
 
 The experiment runs on a long-lived branch. The main branch is not written. The decision is
 recorded in docs/project/decisions/0002-autonomous-week.md.
@@ -12,6 +13,8 @@ recorded in docs/project/decisions/0002-autonomous-week.md.
 
 - experiment/goal.md is the only input the owner writes. It has a status line, a mission, a
   definition of done, constraints, non-goals and a duration.
+- The owner pre-approves every new crate, dependency, RFD, ADR, specification and save
+  format. The AI records the decision and proceeds; it does not wait for approval.
 - The owner can add a request under Live requests in experiment/goal.md. The autopilot turns
   it into an issue at the next planning shift; a request is not silently dropped.
 - The run starts when the status is ready. It stops at the end of the duration, on the stop
@@ -114,7 +117,8 @@ next. The final release carries the retrospective and the demo.
 - The experiment branch is the only base for a pull request. The supervisor refuses main.
 - A pre-push hook rejects a push to main and a non-fast-forward update.
 - A worker issue does not change the harness, the agents or the goal. The supervisor blocks a
-  diff that touches them unless the issue carries the policy label and the owner agreed.
+  diff that touches them unless the issue carries the policy label. The policy label is also
+  the pre-approved token for a new crate or dependency that cites its RFD/ADR.
 - The shipper is the only role with git push. The implementers deny it.
 - The autopilot and the shipper deny gh pr merge. pr-land is the only merge path.
 - The supervisor stops a step that runs longer than the step timeout in the goal. The

@@ -83,9 +83,11 @@ Rules for an issue:
 - An implementation issue cites a spec path that exists and has no open question. If the
   spec does not exist, create the spec issue instead.
 - A spec issue says: this issue writes the specification.
-- No new crate, dependency, protocol change or client change without the owner.
-- Do not add the labels large-change, multi-crate or policy to an issue. Only the owner
-  agrees to them in the issue.
+- The owner has pre-approved every new crate, dependency, protocol change and save format.
+  Write the RFD or ADR, cite it in the issue and proceed.
+- You may add the labels large-change and multi-crate when the issue scope needs them. For a
+  new crate or dependency, cite the RFD/ADR and add the policy label; the owner has
+  pre-approved it. Do not add policy for the harness, the agents or the goal.
 - No protected path: .github/, xtask/, .config/, clippy.toml, AGENTS.md, scripts/experiment/,
   .opencode/ or experiment/goal.md.
 - The acceptance is observable by a player, a test, a server log or a number.

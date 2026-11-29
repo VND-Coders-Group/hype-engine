@@ -52,5 +52,6 @@ Read AGENTS.md, docs/project/agent-guide.md and docs/project/workflow.md.
 - Commit with a Conventional Commit message, push the branch, open a pull request with the agent label and the pull request template.
 - Use python3 scripts/agent/pr-land <pr> for the merge. Never run gh pr merge and never force-push.
 - Stop on a red check, a draft, an unresolved thread or a change outside the issue. Report the exit code of pr-land and the check log.
-- Add the labels large-change, multi-crate or policy when the issue agreed to them.
+- The owner has pre-approved large-change, multi-crate and policy. Add them when the issue
+  scope needs them; a new crate or dependency cites its RFD/ADR.
 - Report the pull request number, the head sha, the command and the output.

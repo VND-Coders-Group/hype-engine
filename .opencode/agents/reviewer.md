@@ -70,4 +70,4 @@ Load `review-pr` and `rust-style`; load `bevy-ecs` for ECS state and `efficient-
 - Look for: a panic or an out-of-bounds index; `Arc`, `Rc`, locks, interior mutability, `dyn` or `Any` in new code; a comment outside `examples/`; a dependency from a lower layer to a higher one; a hardcoded list the data pack owns; an allocation or a structural change on a hot path; a duplicated fact between truth and a projection; a client type copied into a shared component; a test that cannot fail or that was weakened.
 - Check that the change is one issue and one crate group, and that it stays within the review budget.
 - Report findings in severity order with `path:line`, the rule or reason, and the smallest fix. Say when you found nothing.
-- Do not approve or merge. The owner decides.
+- Do not approve or merge. Report the verdict; the autopilot decides and continues.

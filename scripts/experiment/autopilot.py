@@ -274,7 +274,8 @@ Report: {directory / 'worker.md'}
 - No comments outside examples, except // SAFETY:.
 - Data-driven: read the asset or the registry. Do not hardcode a list that the data pack owns.
 - One issue, one branch, one pull request. Keep the diff under 1000 added lines and one
-  crate group, unless the issue carries the matching label and the owner agreed in it.
+  crate group, unless the issue carries the matching label. The owner has pre-approved the
+  large-change and multi-crate labels.
 - Run the Check commands of the issue. Record the exact command and the actual output.
 - Commit once with a Conventional Commit message. Do not push. Do not open or merge a pull
   request.
@@ -525,11 +526,11 @@ Write {directory / 'repair.md'} with the commands, the actual output and the nex
             return
         manifests = h.manifest_files(files)
         if manifests and "policy" not in labels:
-            self.block(number, f"the diff changes a manifest without the owner: {', '.join(manifests)}")
+            self.block(number, f"the diff changes a manifest without the policy label: {', '.join(manifests)}")
             return
         new_crates = h.new_crates(path, self.cfg.base_branch, files)
         if new_crates and "policy" not in labels:
-            self.block(number, f"the diff adds a crate without an RFD: {', '.join(new_crates)}")
+            self.block(number, f"the diff adds a crate without the policy label: {', '.join(new_crates)}")
             return
         brief = directory / "ship-brief.md"
         text = f"""# Ship brief
@@ -572,8 +573,9 @@ Ship report: {directory / 'ship.md'}
    - Commands run and actual output:
    - Tests:
    - Risk and rollback:
-6. Add the labels large-change, multi-crate or policy only when the issue body says the
-   owner agreed to them. Do not add them otherwise.
+6. The owner has pre-approved large-change, multi-crate and policy. Add them when the issue
+   scope needs them; a new crate or dependency cites its RFD/ADR. Do not add policy for the
+   harness, the agents or the goal.
 7. Get the head SHA and run:
    python3 scripts/agent/pr-land <pr> <head-sha> --base {self.cfg.base_branch}
    Do not run gh pr merge. Do not force-push.

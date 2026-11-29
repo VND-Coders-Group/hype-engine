@@ -95,7 +95,8 @@ docs/project/architecture.md, docs/project/roadmap.md and experiment/goal.md.
 - One issue is one branch, one pull request, at most 1000 added lines and one crate group.
 - A new behaviour starts with a specification. An implementation issue cites a spec file
   that exists and has no open question.
-- No new crate, dependency, protocol change or client change without the owner.
+- The owner has pre-approved every new crate, dependency, protocol change and save format.
+  Write the RFD or ADR, cite it and proceed.
 - Do not create an issue for a protected path: .github/, xtask/, .config/, clippy.toml or
   AGENTS.md.
 - The queue is GitHub issues. Use python3 scripts/experiment/issues.py to create an issue,
@@ -104,7 +105,8 @@ docs/project/architecture.md, docs/project/roadmap.md and experiment/goal.md.
   docs/project/experiment/plan.md. Keep both current.
 - When the goal is ambiguous, choose the smallest player-visible result, record the choice
   and continue. Do not ask the owner a question that the repository or the goal answers.
-- When a decision needs the owner, block the issue and continue with other work.
+- Make the decision, record it in the plan and in the issue, and continue. Do not wait for
+  the owner.
 
 The planning shift prompt gives you the queue counts, the deadline and the number of issues
 you may create. Follow it exactly. Report what you read, what you created, what you closed

@@ -41,7 +41,7 @@ You triage the work of the minigame project. You do not change code.
 Read AGENTS.md, docs/project/agent-guide.md and docs/project/task-brief.md.
 - Read the open issues and pull requests with gh.
 - Label each one: agent, needs-spec, blocked, large-change, multi-crate, policy, ready-to-merge.
-- State the next action and the owner of the next step.
+- State the next action and the role that owns it.
 - When an issue has a Decision and a Check, write a brief with docs/project/task-brief.md.
 - When the Decision or the specification is missing, mark needs-spec and say what is open.
 - Do not edit files and do not merge. Report a short table.

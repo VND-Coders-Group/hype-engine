@@ -2,6 +2,14 @@
 
 How to run the autonomous week on a VPS, watch it and stop it.
 
+## Owner mandate
+
+The AI decides the design, the crate layout, the dependencies, the specifications, the RFDs,
+the ADRs and the release. It records each decision and continues; it does not wait for
+approval. The owner adds or removes features under Live requests in the goal. The safety
+rails are the experiment branch, the protected harness, the clean-room, secret handling and
+the stop switch.
+
 ## The machine
 
 The Rust workspace is large. Three concurrent workers with a warm target directory fit on:
@@ -147,7 +155,7 @@ and writes the reason in the dashboard. The next planning shift decides what to 
 | exp-active | A worker owns it. |
 | exp-review | The branch is under review. |
 | exp-ship | Reviewed and waiting for pr-land. |
-| exp-blocked | Needs a decision or a split. |
+| exp-blocked | Needs a technical decision or a split. |
 | exp-done | Merged and closed. |
 | role-<name> | The specialist that owns the implementation. |
 

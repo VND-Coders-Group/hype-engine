@@ -34,8 +34,9 @@ Steps:
    - Risk and rollback:
    The policy check requires the section ## Agent report, the words Commands run and the
    word Tests.
-6. Add the label large-change, multi-crate or policy only when the issue body says the owner
-   agreed to it. Do not add a label that the issue does not support.
+6. The owner has pre-approved large-change, multi-crate and policy. Add them when the issue
+   scope needs them; a new crate or dependency cites its RFD/ADR. Do not add policy for the
+   harness, the agents or the goal. Do not add a label that the issue does not support.
 7. Get the head SHA of the pushed branch and run:
    python3 scripts/agent/pr-land <pr> <head-sha> --base {{BASE}}
    Do not run gh pr merge. Do not force-push. Do not push to main.

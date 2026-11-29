@@ -13,6 +13,21 @@ release_interval: 24h
 audit_interval: 24h
 owner: kollakek1
 
+## Owner mandate
+
+The owner delegates every decision of this run to the AI. The AI creates new crates,
+dependencies, specifications, RFDs, ADRs, protocol changes and save formats when the chapter
+needs them. It records each decision in the repository, cites it in the issue and continues.
+It does not ask the owner for approval and does not block on the owner.
+
+The owner's only interventions are feature additions or removals, which the AI treats as
+live requests. Everything else, the design, the order, the crate layout, the data and the
+release, is the AI's decision.
+
+The AI keeps the work on the experiment branch and never writes main. It does not modify the
+supervisor, the agents, this goal or the policy files; it does not print or commit a secret.
+Those are safety rails, not approvals.
+
 ## Mission
 
 Build the first playable chapter of a post-apocalyptic survival server on mcrs: a shared
@@ -70,7 +85,7 @@ acceptance.
    name. At least one has a distinct behavior or weakness that a player can learn.
 6. **Server-side, vanilla client.** No client code, no client mod. The look comes from
    world generation, structures, existing blocks and items, text, particles and a server
-   resource pack only if the engine supports it and the owner approves.
+   resource pack only if the engine supports it and no client code is needed.
 7. **Data-driven content.** Dungeons, loot, trades and the bestiary are data and typed
    shapes, validated at load. No hardcoded list that the data pack can own.
 8. **One vertical slice, then the horizon.** The minimum loop is the acceptance. The rest
@@ -174,10 +189,13 @@ add the run and ready labels or convert it into the queue.
   messages and systems, not a manager object. The main app crosses to a dimension only
   through DimInput and DimOutput.
 - One issue is one branch and one pull request. At most 1000 added lines and one crate
-  group, unless the issue carries the matching label and the owner agreed in it.
+  group, unless the issue carries the matching label. The owner has pre-approved the
+  large-change and multi-crate labels; the AI adds them when the issue scope needs them.
 - A new behaviour starts with a specification under docs/spec/ that has no open questions.
   The clean-room rules in docs/clean-room.md apply.
-- No new crate, dependency, protocol change or save format without the owner and an RFD.
+- The owner has pre-approved every new crate, dependency, protocol change and save format.
+  The AI writes the RFD or ADR that records the choice, cites it in the issue and proceeds.
+  The RFD is the record, not a gate.
 - Content is data: dungeons, loot, trades and the bestiary use typed data pack shapes,
   validated at load. Do not hardcode a list the data pack can own.
 - Persistence: choose the application data store in an ADR before the first write. Do not
@@ -212,14 +230,14 @@ add the run and ready labels or convert it into the queue.
 
 - The showrunner owns the names, the season, the tavern, the Affliction, the NPCs and the
   nightly chapters. The goal fixes the loop, the pillars and the acceptance. Do not wait for
-  the owner to name a thing; choose a name, write it in the season and continue.
+  a name from the owner; choose a name, write it in the season and continue.
 - The minimum is the acceptance. Build it in dependency order: the tavern and the home, the
   world and the dungeon, the NPC and the copper, the Affliction, the persistence, the
   evidence. The stretch comes after the minimum or when the queue is light.
 - Read the Live requests section at every planning shift. A request is a first-class issue;
   do not bury it. If it is large, split it and put the pieces in dependency order.
-- When a decision needs the owner, label the issue blocked and continue with other work. Do
-  not stop the loop.
+- Make the decision, record it in the plan and in the issue, and continue. Do not wait for
+  the owner. Do not stop the loop.
 - The owner may add a request at any time. The goal is a living document; the supervisor
   commits it. Do not rewrite the owner's request; turn it into an issue.
 - The story is post-apocalyptic survival with a warm centre. The tavern is the last hearth;
