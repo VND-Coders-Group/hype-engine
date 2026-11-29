@@ -210,6 +210,13 @@ carries the `policy` label. No crate or protocol change is expected.
   The RFD is the record, not a gate.
 - Content is data: dungeons, loot, trades and the bestiary use typed data pack shapes,
   validated at load. Do not hardcode a list the data pack can own.
+- **Quality over quantity.** A new mechanic ships only when it is finished and part of the
+  world: a specification with no open question, an observable acceptance, a test through the
+  production systems, its content in the data pack, and a way for a player to find it without
+  reading the docs. Three finished mechanics beat ten demos. If it cannot be finished in the
+  time it has, cut the scope and say so in the issue; never ship a stub, a dead block, an
+  undiscoverable command or an NPC with an empty trade. When the queue is tight, deepen the
+  tavern, the home, the dungeon, Vetch and the Hark before adding another idea.
 - Persistence: choose the application data store in an ADR before the first write. Do not
   put application data in chunk NBT as a side channel.
 - Tick: no blocking, no allocation in a steady-state tick, no structural change on a hot
