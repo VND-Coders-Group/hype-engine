@@ -1,0 +1,138 @@
+name: release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "An existing release tag to attach the archives to. Leave it empty to build the archives only."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x86_64
+            archive: mcrs-server-linux-x86_64.tar.gz
+          - runner: windows-2025
+            platform: windows-x86_64
+            archive: mcrs-server-windows-x86_64.zip
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    steps:
+      - name: check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: ./.github/actions/rust
+
+      - name: build the server
+        env:
+          RUSTC_WORKSPACE_WRAPPER: ""
+        run: cargo build --release --locked -p mcrs
+
+      - name: package the Linux archive
+        if: runner.os == 'Linux'
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          directory="${ARCHIVE%.tar.gz}"
+          mkdir -p "stage/${directory}"
+          cp target/release/mcrs "stage/${directory}/"
+          cp -R assets "stage/${directory}/"
+          tar -C stage -czf "${ARCHIVE}" "${directory}"
+
+      - name: package the Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          $directory = $env:ARCHIVE -replace '\.zip$', ''
+          New-Item -ItemType Directory -Force -Path "stage/$directory" | Out-Null
+          Copy-Item target/release/mcrs.exe "stage/$directory/"
+          Copy-Item -Recurse assets "stage/$directory/"
+          Compress-Archive -Path "stage/$directory" -DestinationPath $env:ARCHIVE
+
+      - name: upload the archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    if: always() && (github.event_name == 'release' || inputs.tag != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      EXPECTED: |
+        linux-x86_64 mcrs-server-linux-x86_64.tar.gz
+        windows-x86_64 mcrs-server-windows-x86_64.zip
+    steps:
+      - name: download the archives
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: dist
+          merge-multiple: true
+        continue-on-error: true
+
+      - name: find the platforms that did not build
+        id: missing
+        run: |
+          missing=
+          while read -r platform archive; do
+            if [ ! -f "dist/${archive}" ]; then
+              missing="${missing:+${missing} }${platform}"
+            fi
+          done <<< "${EXPECTED}"
+          echo "platforms=${missing}" >> "$GITHUB_OUTPUT"
+          echo "missing platforms: ${missing:-none}"
+
+      - name: attach both archives
+        if: steps.missing.outputs.platforms == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${TAG}" dist/mcrs-server-linux-x86_64.tar.gz dist/mcrs-server-windows-x86_64.zip --clobber
+
+      - name: name the platform that did not build
+        if: steps.missing.outputs.platforms != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISSING: ${{ steps.missing.outputs.platforms }}
+        run: |
+          echo "::error::the server build is incomplete; no archive was built for ${MISSING}"
+          gh release view "${TAG}" --json body --jq .body > notes.md
+          {
+            echo
+            echo "## Incomplete server build"
+            echo
+            echo "The server build did not complete: no archive was built for ${MISSING}. This release is not a complete server release."
+          } >> notes.md
+          gh release edit "${TAG}" --notes-file notes.md
+          exit 1
