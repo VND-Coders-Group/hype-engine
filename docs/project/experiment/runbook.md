@@ -94,6 +94,12 @@ product code exists.
 
 The dashboard is updated every ten minutes and after each state change.
 
+## Key rotation
+
+Replace OPENCODE_API_KEY in experiment/config.env. The supervisor reloads that file before
+each step, so the next model call uses the new key and a running run does not need a
+restart. The key is not in git.
+
 ## New requests
 
 Edit experiment/goal.md as the hype user. Add a heading `### Request: <title>` and the

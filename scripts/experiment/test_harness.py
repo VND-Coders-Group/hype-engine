@@ -147,6 +147,17 @@ class IssueTest(unittest.TestCase):
         issues.validate(value, h.config())
 
 
+class EnvTest(unittest.TestCase):
+    def test_reload(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.env"
+            h.os.environ["EXPERIMENT_RELOAD_TEST"] = "old"
+            path.write_text("EXPERIMENT_RELOAD_TEST=new\n", encoding="utf-8")
+            h.reload_env_file(path)
+            self.assertEqual(h.os.environ["EXPERIMENT_RELOAD_TEST"], "new")
+            del h.os.environ["EXPERIMENT_RELOAD_TEST"]
+
+
 class StateTest(unittest.TestCase):
     def test_atomic_json(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

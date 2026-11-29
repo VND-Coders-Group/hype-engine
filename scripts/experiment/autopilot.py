@@ -156,6 +156,7 @@ class Supervisor:
     ) -> bool:
         if name in self.jobs:
             return True
+        h.reload_env_file()
         h.append_event(self.state, "job", f"start {name} ({agent})", cwd=str(cwd))
         job = h.Job(
             name=name,
@@ -1098,6 +1099,7 @@ with observed evidence only.
         h.save_state(self.state)
 
     def final_audit(self) -> None:
+        h.reload_env_file()
         prompt = h.render_prompt(
             "audit",
             RUN=self.cfg.run,
