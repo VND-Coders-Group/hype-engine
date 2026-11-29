@@ -85,7 +85,7 @@ def spec_ready(path: Path) -> bool:
     )
     if not match:
         return True
-    body = re.sub(r"[-*\s]+", "", match.group(1)).lower()
+    body = re.sub(r"[-*\s`]+", "", match.group(1)).lower().rstrip(".:;,!?")
     return body in ("", "none")
 
 

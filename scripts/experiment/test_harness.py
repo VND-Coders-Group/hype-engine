@@ -131,6 +131,10 @@ class IssueTest(unittest.TestCase):
             path = Path(directory) / "open.md"
             path.write_text("# Open\n\n## Unresolved\n\n- a question\n", encoding="utf-8")
             self.assertFalse(issues.spec_ready(path))
+            path.write_text("# Open\n\n## Unresolved\n\nNone.\n", encoding="utf-8")
+            self.assertTrue(issues.spec_ready(path))
+            path.write_text("# Open\n\n## Unresolved\n\n\x60none\x60\n", encoding="utf-8")
+            self.assertTrue(issues.spec_ready(path))
             path.write_text(
                 "# Open\n\n- **Provenance:** source_suggested.\n",
                 encoding="utf-8",
