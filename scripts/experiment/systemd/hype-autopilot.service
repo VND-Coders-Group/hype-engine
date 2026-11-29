@@ -6,6 +6,11 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=__USER__
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+CPUAccounting=true
+CPUWeight=50
 WorkingDirectory=__ROOT__
 Environment=PATH=/usr/local/bin:/usr/bin:/bin:__HOME__/.local/bin:__HOME__/.opencode/bin:__HOME__/.cargo/bin
 EnvironmentFile=__ROOT__/experiment/config.env
