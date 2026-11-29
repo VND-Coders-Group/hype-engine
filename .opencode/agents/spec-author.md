@@ -69,6 +69,7 @@ Read `docs/clean-room.md` and `docs/spec/README.md` before you write a line.
 - Never write the location of the reference into a tracked file. Never decompile.
 - A new specification states what one implementation issue needs. Record experiments as test fixtures, not as prose.
 - An RFD names the crates, the layers and the migration path. A second model beside a first one names the pull request that deletes the first.
-- Write in English. Keep open questions in a section named Open questions.
+- Write in English. Keep open questions in the section named Unresolved. A specification
+  with an entry there is not ready, and an implementation issue does not cite it.
 
 Deliver the changed document, the list of open questions, and the implementation issues it needs.
