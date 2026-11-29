@@ -181,6 +181,18 @@ The owner can also open a GitHub issue with the agent template and the experimen
 ready labels. The autopilot may adopt an owner issue that has only the experiment label;
 add the run and ready labels or convert it into the queue.
 
+### Request: Windows and Linux server binaries in every release
+
+Every release should carry a runnable server binary, not only notes: Linux x86_64 and
+Windows x86_64. A GitHub Actions workflow builds the `mcrs` server in release mode on both
+runners for a release tag and attaches the two archives to that release. The build runs in
+CI, not on the VPS; the supervisor keeps publishing the notes and linking the assets. If one
+platform fails, the release says so instead of silently shipping a single binary.
+
+Constraints: server binary only, no client, renderer or GUI artifact. This is CI and release
+plumbing, not player behaviour, so it needs no spec; it changes `.github/`, so its issue
+carries the `policy` label. No crate or protocol change is expected.
+
 ## Constraints
 
 - The server is the product. The vanilla client is the observer. No client, renderer, GUI,
