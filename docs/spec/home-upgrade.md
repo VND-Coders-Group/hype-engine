@@ -77,15 +77,26 @@ Affliction, the wilds and the dungeon.
 - **Behavior:** the pack stack states the upgrade data. The upgrade data states the Tally Slate
   position and the level rows. The Tally Slate position is a block position in a home. The home
   shape does not state the Tally Slate position. The block at the Tally Slate position is not an
-  air block, and it is the Tally Slate. The upgrade data states at least two level rows. Each level row states an
-  upgrade cost of at least one, a level name that is not empty and a room change of at least one
-  room block. The position of a room block is in a home and is not a position of the home shape.
-- **Edge cases:** the load fails with an error when the upgrade data is absent, when it states
-  fewer than two level rows, when an upgrade cost is 0, when a level name is empty, when a room
-  change holds no room block, when the Tally Slate position or the position of a room block is a
-  position of the home shape, when the block at the Tally Slate position is an air block, or when
-  the pack stack states no counter data (`trade-counter.md`, TRD-001). The error names the part. A
-  change of the upgrade data changes the site, the cost, the name or the room change after a
+  air block, and it is the Tally Slate. The upgrade data states at least two level rows. Each level
+  row states an upgrade cost of at least one, a level name that is not empty and a room change of
+  at least one room block. The position of a room block is in a home. It is not a position of the
+  home shape and it is not the Tally Slate position.
+- **Edge cases:** the load fails with an error for each of these conditions, and the error names
+  the part:
+  - the upgrade data is absent;
+  - the upgrade data states fewer than two level rows;
+  - an upgrade cost is 0;
+  - a level name is empty;
+  - a room change holds no room block;
+  - the Tally Slate position is a position of the home shape;
+  - the position of a room block is a position of the home shape;
+  - the position of a room block is the Tally Slate position;
+  - the block at the Tally Slate position is an air block;
+  - a room change of a level changes the block at the position of a container block of an earlier
+    level;
+  - the pack stack states no counter data (`trade-counter.md`, TRD-001).
+
+  A change of the upgrade data changes the site, the cost, the name or the room change after a
   reload.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the site, the levels and the room
@@ -140,12 +151,13 @@ are content of the data pack, as the offer rows of the counter are (`trade-count
 ### HUP-005: A player who holds the cost buys the next level
 
 - **Observer:** the player.
-- **Behavior:** a use of the Tally Slate by a player starts a purchase. A player who is at a level
-  below the maximum level and holds the upgrade cost of the next level pays that cost and gains
-  that level. The purchase removes the count of the counted good from the player inventory, sets
-  the level to the next level, applies the room change of the level row of that level and sends a
-  message with the level name to the player. A purchase either pays the cost, gains the level and
-  applies the whole room change, or changes no stack, no level and no block.
+- **Behavior:** a use of the Tally Slate by a player starts a purchase. The use opens no screen. A
+  player who is at a level below the maximum level and holds the upgrade cost of the next level
+  pays that cost and gains that level. The purchase removes the count of the counted good from the
+  player inventory, sets the level to the next level, applies the room change of the level row of
+  that level and sends a message with the level name to the player. A purchase either pays the
+  cost, gains the level and applies the whole room change, or changes no stack, no level and no
+  block.
 - **Edge cases:** a player who does not hold the upgrade cost gains no level and loses no item. A
   player at the maximum level gains no level and loses no item. The purchase takes the count from
   one stack or from more than one stack of the player inventory. A use of a block of the home that
@@ -164,7 +176,8 @@ counted good and gives no room.
   player sees the new block at each position. A room block can state a container block. A use of
   that container block opens its inventory, and the player can put a stack in it.
 - **Edge cases:** a room change of a later level can replace the block of an earlier level at the
-  same position. A room change does not change a position of the home shape. The player can enter
+  same position. A room change does not change the block at the position of a container block of an
+  earlier level. A room change does not change a position of the home shape. The player can enter
   and walk in the home after the purchase.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: a level must be a place that the
