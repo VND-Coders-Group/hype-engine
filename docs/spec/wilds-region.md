@@ -76,7 +76,7 @@ Relay Nine as bright wire.
 The labels are those of `registry.md`, section 0.3. Each rule states its kind and its confidence.
 Every rule of this document has the label `design`, because the chapter makes a choice of its own
 content and its own rules. Each rule states its observer. The observer is the player, the vanilla
-client, the data pack or a user of the library.
+client, the data pack, the save file or a user of the library.
 
 ### 0.3 ID prefix
 
@@ -172,11 +172,14 @@ map it.
   wilds return door position is a door block and is the wilds return door. The wilds return point
   and the wilds arrival point are free positions. The wilds return point is next to the wilds gate
   position. The wilds arrival point is next to the wilds return door position. A change of a
-  position in the route moves that part of the route.
+  position in the route moves that part of the route. Before a player arrives, the pack places the
+  wilds return door at its route position and makes the wilds arrival point free.
 - **Edge cases:** the load fails with an error when the wilds gate position or the wilds return
   point is not in the tavern, when the wilds arrival point or the wilds return door position is not
   in the wilds, or when the wilds return point is not next to the wilds gate position or the wilds
-  arrival point is not next to the wilds return door position. The error names the position.
+  arrival point is not next to the wilds return door position. The load also fails with an error
+  when the pack does not place the wilds return door at its route position or does not make the
+  wilds arrival point free. The error names the position.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the door into the wilds and the
 door back are content of the pack, as the hearth door is (`hearth-door.md`, HRD-004). One route
@@ -347,4 +350,4 @@ every chest of the players.
 
 ## Unresolved
 
-None.
+None
