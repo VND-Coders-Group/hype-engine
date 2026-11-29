@@ -1242,7 +1242,7 @@ def main(argv: list[str]) -> int:
             return 0
         try:
             supervisor.run()
-        except Exception as error:  # noqa: BLE001 - the supervisor must report and restart
+        except Exception as error:
             h.append_event(supervisor.state, "fatal", f"{type(error).__name__}: {error}")
             h.save_state(supervisor.state)
             return 1
