@@ -117,9 +117,15 @@ satchel. The loop is whole, and the horizon waits: the White Ward, the Bore, the
 
 Ships: persistence across a restart, the acceptance evidence and the demo — the vertical slice complete.
 
-## After Night 07 — the horizon
+### Night 08 — At Your Own Hearth
 
-The Rounds do not end at Night 07; they deepen. Past the lamp's reach the Rustfall keeps its further pockets —
+The satchel Vetch would not open where the dust could hear finally opens — on your own chest, at your own hearth, because that is the only place in the Rustfall he trusts with it. Inside: a folded notice from a drowned clinic, a copper tally older than the tavern, and a key cut for a door in the White Ward. Nothing follows you in and the lamp does not so much as flicker; some things are only learned at home.
+
+Ships: the Sealed Satchel opened only at the home, its contents as data-pack loot, and a notice in the tavern that names the first door past the lamp.
+
+## After Night 08 — the horizon
+
+The Rounds do not end at Night 08; they deepen. Past the lamp's reach the Rustfall keeps its further pockets —
 the White Ward's drowned clinic, the Bore's transit tunnel, the Sunken Rows' buried market — and the Affliction
 keeps its quieter names: the Lodger, which moves only when nobody is looking, and the Pale Custodian, which will
 not cross lamplight. None of that is promised for this run. What this season leaves is what stays: the lamp on,
