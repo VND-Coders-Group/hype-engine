@@ -280,9 +280,12 @@ what its body meets. The player learns that the front of the Hark is not the onl
 ### AFH-011: The death of a Hark gives the loot of its bestiary entry
 
 - **Observer:** the player.
-- **Behavior:** a Hark that dies gives the drop list of the loot table of its bestiary entry
-  (`loot.md`, LOOT-OUT-001). The evaluation has the Hark as `this_entity` (LOOT-CTX-010). Each stack
-  of the drop list becomes an item entity at the position of the Hark. The death gives no
+- **Behavior:** a Hark that dies when the game rule `mob_drops` is true gives the drop list of the
+  loot table of its bestiary entry (`loot.md`, LOOT-OUT-001). The evaluation has the key set `entity`
+  (LOOT-CTX-011). The Hark is `this_entity`. The feet point of the Hark is `origin`. The damage
+  source of the death is `damage_source` (`entity-damage.md`, DMG-DTH-002). Each stack of the drop
+  list that is not empty becomes one item entity, in the order of the list. The item entity appears
+  at the feet point of the Hark. A stack with a count of 0 or less makes nothing. The death gives no
   experience. The loot table of the entity type does not apply.
 - **Edge cases:** two Harks of the same bestiary entry give the same table. A Hark that dies with no
   player near gives the same drops. A change of the loot table changes the drops of the next Hark
@@ -339,7 +342,7 @@ name tag.
 - **Behavior:** no rule of this document states a custom name, an entity type, a loudness, a hearing
   range, a biome key, a site count, a spawn delay or a loot table. The data pack states them. A rule
   of this document names a role of the data, and it states no value of that role. A change of the
-  data changes the Hark after a reload.
+  data changes each Hark that spawns after a reload, and the noise that an existing Hark follows.
 - **Edge cases:** a pack that changes the custom name changes the name of each Hark that spawns
   after the reload. A pack that changes a loudness changes the noise that the Hark follows. A pack
   that changes the spawn data changes the sites of the Hark.
