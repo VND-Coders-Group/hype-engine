@@ -21,7 +21,7 @@ on the player's side, the chest as the salvage chest, and the wilds as the Rustf
 - **Tavern shape**: the layout that the data pack states for the tavern. It has the hearth door
   position, the tavern spawn point and the tavern arrival point.
 - **Tavern spawn point**: the block position in the tavern where a player who joins the server
-  for the first time appears, and where a player appears after a death.
+  appears, and where a player appears after a death.
 - **Tavern arrival point**: the block position in the tavern where a player appears after a use
   of a home door.
 - **World spawn**: as `player-death.md`, section 0.1, defines it.
@@ -77,8 +77,8 @@ the dungeon, the NPCs, the Affliction and the store of the server.
 
 - **Observer:** the player.
 - **Behavior:** the dimension of the world spawn is the tavern. The block position of the world
-  spawn is the tavern spawn point. A player who joins the server for the first time appears at the
-  tavern spawn point.
+  spawn is the tavern spawn point. A player who joins the server appears at the tavern spawn
+  point.
 - **Edge cases:** none.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the tavern is the shared hearth
@@ -117,10 +117,10 @@ behaviour.
   - the tavern spawn point;
   - the tavern arrival point.
 
-  The block at the hearth door position is a door block. The tavern spawn point is a free
-  position. The tavern arrival point is a free position and is next to the hearth door position.
-  The server must not select the hearth door from a block id in code. A change of the data pack
-  changes the hearth door position without a change of code.
+  The block at the hearth door position is a door block and is the hearth door. The tavern spawn
+  point is a free position. The tavern arrival point is a free position and is next to the hearth
+  door position. A change of the hearth door position in the tavern shape moves the hearth door
+  to that position.
 - **Edge cases:** the load fails with an error when the tavern shape does not satisfy these
   conditions. The error names the position that fails.
 
@@ -145,8 +145,8 @@ data pack. A fixed block id binds the chapter to one door type.
   conditions. The error names the position that fails.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: one home shape gives every player
-the same home and keeps the home a place of the data pack. A change of the data pack changes
-every home without a change of code.
+the same home and keeps the home a place of the data pack. A change of the home shape changes
+every home.
 
 ## 3. The home
 
