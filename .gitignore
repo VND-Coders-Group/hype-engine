@@ -14,3 +14,12 @@ target/memory-profile/
 /ops.json
 lints/target/
 lints/fixture/target/
+
+# The autonomous week
+/experiment/state/
+/experiment/logs/
+/experiment/config.env
+
+# Python
+__pycache__/
+*.py[cod]

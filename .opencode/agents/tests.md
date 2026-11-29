@@ -8,7 +8,7 @@ permissions:
     effect: deny
   - action: shell
     resource: "git push *"
-    effect: ask
+    effect: deny
 
   - action: shell
     resource: "git push --force *"
@@ -25,11 +25,26 @@ permissions:
     resource: "gh pr merge *"
     effect: deny
   - action: shell
+    resource: "gh api *"
+    effect: deny
+  - action: shell
+    resource: "gh pr create *"
+    effect: deny
+  - action: shell
+    resource: "gh issue create *"
+    effect: deny
+  - action: shell
+    resource: "python scripts/agent/pr-land *"
+    effect: deny
+  - action: shell
+    resource: "python3 scripts/agent/pr-land *"
+    effect: deny
+  - action: shell
     resource: "git reset --hard *"
-    effect: ask
+    effect: deny
   - action: shell
     resource: "git clean *"
-    effect: ask
+    effect: deny
 ---
 Read AGENTS.md first; its rules outrank this prompt.
 

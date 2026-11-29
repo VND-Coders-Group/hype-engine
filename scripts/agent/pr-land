@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Land one pull request of this repository: approve, update, wait, merge.
 
-usage: pr-land <pr> [<reviewed head sha>]
+usage: pr-land <pr> [<reviewed head sha>] [--base <branch>]
 
 Steps, in order:
   1. Approve each workflow run that waits for approval (the runs of a pull
@@ -22,6 +22,9 @@ Steps, in order:
 
 pr-land never merges without green required checks.
 
+When --base or PR_LAND_ALLOWED_BASE is set, pr-land refuses a pull request whose base is
+not that branch. The autonomous week passes its experiment branch.
+
 exit codes:
   0  merged
   1  usage error, or a gh command failed
@@ -36,6 +39,7 @@ exit codes:
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -162,18 +166,35 @@ def wait_for_new_head(number, old_head):
 
 
 def required_check_names(repo, base):
-    names = json.loads(
-        gh(
+    """Return the required checks, or None when the repository has no rules.
+
+    A private repository on a plan without branch rules returns 403 from the
+    rules API. In that case every check that the pull request reports must pass,
+    and at least one check must pass. The environment variable
+    PR_LAND_REQUIRED_CHECKS names a comma-separated list to require instead.
+    """
+    probe = subprocess.run(
+        [
+            "gh",
             "api",
             f"repos/{repo}/rules/branches/{base}",
             "--jq",
             '[.[] | select(.type == "required_status_checks")'
             " | .parameters.required_status_checks[].context]",
-        )
+        ],
+        capture_output=True,
+        text=True,
     )
-    if not names:
-        raise Stop(4, f"no required check is configured for {base}")
-    return set(names)
+    if probe.returncode == 0 and probe.stdout.strip():
+        names = json.loads(probe.stdout)
+        if names:
+            return set(names)
+    configured = os.environ.get("PR_LAND_REQUIRED_CHECKS", "")
+    names = {name.strip() for name in configured.split(",") if name.strip()}
+    if names:
+        return names
+    print(f"pr-land: no branch rule for {base}; every reported check must pass", flush=True)
+    return None
 
 
 def check_states(number):
@@ -190,13 +211,30 @@ def check_states(number):
 def wait_for_required_checks(number, repo, pr, reviewed):
     required = required_check_names(repo, pr["baseRefName"])
     deadline = time.monotonic() + CHECKS_APPEAR_SECONDS
-    while not required <= check_states(number).keys():
+    while True:
+        states = check_states(number)
+        if required is None:
+            if states:
+                break
+        elif required <= states.keys():
+            break
         if time.monotonic() >= deadline:
-            raise Stop(4, f"the required checks {sorted(required)} did not report on #{number}")
+            wanted = "any check" if required is None else f"the required checks {sorted(required)}"
+            raise Stop(4, f"{wanted} did not report on #{number}")
         approve_waiting_runs(repo, pr["headRefOid"], reviewed)
         time.sleep(CHECKS_POLL_SECONDS)
     subprocess.run(["gh", "pr", "checks", number, "--watch"])
     states = check_states(number)
+    if required is None:
+        failed = sorted(
+            name for name, bucket in states.items() if bucket in ("fail", "cancel")
+        )
+        if failed:
+            raise Stop(4, f"the checks {failed} of #{number} are not green")
+        if not any(bucket == "pass" for bucket in states.values()):
+            raise Stop(4, f"no check of #{number} passed")
+        print(f"pr-land: every reported check of #{number} passed", flush=True)
+        return
     failed = sorted(name for name in required if states.get(name) != "pass")
     if failed:
         raise Stop(4, f"the required checks {failed} of #{number} are not green")
@@ -260,8 +298,11 @@ def merge_body(pr):
     return "\n".join(lines)
 
 
-def land(number, reviewed):
+def land(number, reviewed, allowed):
     repo = repository()
+    pr = pull_request(number)
+    if allowed and pr["baseRefName"] != allowed:
+        raise Stop(1, f"#{number} targets {pr['baseRefName']}, not {allowed}")
     pr = bring_up_to_date(number, repo, reviewed)
     wait_for_required_checks(number, repo, pr, reviewed)
     wait_for_review_bot(number)
@@ -289,19 +330,36 @@ def land(number, reviewed):
 
 
 def main(argv):
-    if len(argv) not in (2, 3) or argv[1] in ("-h", "--help"):
+    args = list(argv[1:])
+    if not args:
         print(__doc__.strip())
-        return 0 if len(argv) == 2 else 1
-    number = argv[1]
+        return 1
+    if args[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    allowed = None
+    if "--base" in args:
+        index = args.index("--base")
+        if index + 1 >= len(args):
+            print("pr-land: --base needs a branch", file=sys.stderr)
+            return 1
+        allowed = args[index + 1]
+        del args[index:index + 2]
+    if len(args) not in (1, 2):
+        print(f"pr-land: expected one pull request, not {len(args)} arguments", file=sys.stderr)
+        return 1
+    number = args[0]
     if not number.isdigit():
         print(f"pr-land: expected a pull request number, not {number}", file=sys.stderr)
         return 1
-    reviewed = Reviewed(argv[2]) if len(argv) == 3 else None
+    reviewed = Reviewed(args[1]) if len(args) == 2 else None
     if reviewed is not None and not re.fullmatch(r"[0-9a-f]{40}", reviewed.sha):
         print(f"pr-land: expected a full commit sha, not {reviewed.sha}", file=sys.stderr)
         return 1
+    if allowed is None:
+        allowed = os.environ.get("PR_LAND_ALLOWED_BASE")
     try:
-        land(number, reviewed)
+        land(number, reviewed, allowed)
     except Stop as stop:
         print(f"pr-land: {stop}", file=sys.stderr)
         return stop.code

@@ -33,6 +33,8 @@ when it is generic and an issue or a specification says so.
 3. `docs/project/architecture.md` - how a minigame plugs into the engine.
 4. `docs/project/workflow.md` - issue to merged pull request.
 5. `docs/project/roadmap.md` - the order of work.
+6. `docs/project/experiment/README.md` - the one-week autonomous run on
+   `experiment/week-1`, and its `runbook.md`.
 
 ## Commands
 

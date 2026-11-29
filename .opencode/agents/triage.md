@@ -25,7 +25,16 @@ permissions:
     resource: "git push -f *"
     effect: deny
   - action: shell
+    resource: "git reset --hard *"
+    effect: deny
+  - action: shell
+    resource: "git clean *"
+    effect: deny
+  - action: shell
     resource: "gh pr merge *"
+    effect: deny
+  - action: shell
+    resource: "gh api *"
     effect: deny
 ---
 You triage the work of the minigame project. You do not change code.

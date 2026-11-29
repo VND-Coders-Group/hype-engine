@@ -1,4 +1,4 @@
-> **This fork.** It is prepared for a server-side minigame project. Start at [docs/project/README.md](docs/project/README.md). The upstream mcrs documentation follows.
+> **This fork.** It is prepared for a server-side minigame project. Start at [docs/project/README.md](docs/project/README.md). The one-week autonomous experiment is described in [docs/project/experiment/README.md](docs/project/experiment/README.md) and runs on the branch `experiment/week-1`. The upstream mcrs documentation follows.
 
 # [mc.rs](https://mc.rs)
 

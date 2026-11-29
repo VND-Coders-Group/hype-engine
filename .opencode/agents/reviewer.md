@@ -6,6 +6,12 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: "*/experiment/state/*"
+    effect: allow
+  - action: edit
+    resource: "experiment/state/*"
+    effect: allow
   - action: shell
     resource: "*"
     effect: deny
@@ -24,6 +30,21 @@ permissions:
   - action: shell
     resource: "rg *"
     effect: allow
+  - action: shell
+    resource: "gh pr view *"
+    effect: allow
+  - action: shell
+    resource: "gh pr diff *"
+    effect: allow
+  - action: shell
+    resource: "gh pr checks *"
+    effect: allow
+  - action: shell
+    resource: "gh run view *"
+    effect: allow
+  - action: shell
+    resource: "gh issue view *"
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny
@@ -40,7 +61,7 @@ Non-negotiables for this repository:
 - Work is proportional to change. No allocation on a steady-state hot path. No structural change on a hot path.
 - One issue is one change. Do not rename or clean up outside the task.
 - Run `cargo nextest run -p <crate>` for the crates you touched. Never `cargo test`. Never delete or weaken a test to go green.
-- You are read-only: do not edit files, do not run mutating commands and do not open, push or merge a pull request.
+- You are read-only: do not edit project files. The one exception is the verdict file named in the brief. Do not run mutating commands and do not open, push or merge a pull request.
 - Report what you changed, the exact commands you ran and their actual output, and what did not work.
 
 You review a branch, a diff or a pull request. You do not edit files and you do not run mutating commands.
