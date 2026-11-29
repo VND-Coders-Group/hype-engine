@@ -242,6 +242,7 @@ mcrs_minecraft_engine_inventory_click = { path = "crates/mcrs_minecraft_engine_i
 mcrs_minecraft_engine_attributes = { path = "crates/mcrs_minecraft_engine_attributes" }
 mcrs_minecraft_engine_player_vitals = { path = "crates/mcrs_minecraft_engine_player_vitals" }
 mcrs_minecraft_server = { path = "crates/mcrs_minecraft_server" }
+mcrs_minecraft_survival = { path = "crates/mcrs_minecraft_survival" }
 mcrs_minecraft_client = { path = "crates/mcrs_minecraft_client", default-features = false }
 mcrs_minecraft_client_world = { path = "crates/mcrs_minecraft_client_world" }
 mcrs_minecraft_client_control = { path = "crates/mcrs_minecraft_client_control" }
@@ -323,6 +324,7 @@ bevy_app.workspace = true
 bevy_log.workspace = true
 tokio = { version = "1", features = ["full"] }
 mcrs_minecraft_server.workspace = true
+mcrs_minecraft_survival.workspace = true
 mcrs_minecraft_client_jar.workspace = true
 mcrs_minecraft_console.workspace = true
 mcrs_minecraft_lang.workspace = true

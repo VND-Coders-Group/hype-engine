@@ -4023,6 +4023,7 @@ dependencies = [
  "mcrs_minecraft_save",
  "mcrs_minecraft_server",
  "mcrs_minecraft_server_settings",
+ "mcrs_minecraft_survival",
  "mcrs_minecraft_vanilla_light",
  "mcrs_minecraft_vanilla_worldgen",
  "mcrs_minecraft_worldgen_generator",
@@ -7318,6 +7319,13 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "mcrs_minecraft_survival"
+version = "0.5.8"
+dependencies = [
+ "bevy_app",
 ]
 
 [[package]]
