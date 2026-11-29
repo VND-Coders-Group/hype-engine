@@ -25,8 +25,10 @@ live requests. Everything else, the design, the order, the crate layout, the dat
 release, is the AI's decision.
 
 The AI keeps the work on the experiment branch and never writes main. It does not modify the
-supervisor, the agents, this goal or the policy files; it does not print or commit a secret.
-Those are safety rails, not approvals.
+supervisor, the agents or this goal, and it does not print or commit a secret. Those are
+safety rails, not approvals. A policy path (.github/, xtask/, .config/, clippy.toml) and
+AGENTS.md are the AI's to change when a task needs it: the policy label is pre-approved and
+the change is recorded in the issue.
 
 ## Mission
 

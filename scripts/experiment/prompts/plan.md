@@ -88,8 +88,10 @@ Rules for an issue:
 - You may add the labels large-change and multi-crate when the issue scope needs them. For a
   new crate or dependency, cite the RFD/ADR and add the policy label; the owner has
   pre-approved it. Do not add policy for the harness, the agents or the goal.
-- No protected path: .github/, xtask/, .config/, clippy.toml, AGENTS.md, scripts/experiment/,
-  .opencode/ or experiment/goal.md.
+- A policy path is .github/, xtask/, .config/, clippy.toml or AGENTS.md. An issue may change
+  one only with the policy label, which the owner has pre-approved for a real task: add the
+  label and proceed. Never create an issue that touches scripts/experiment/, .opencode/ or
+  experiment/goal.md; those are the owner's own files.
 - The acceptance is observable by a player, a test, a server log or a number.
 - The check names the exact command.
 - A dependency is an issue number in depends_on. Do not create an issue that depends on

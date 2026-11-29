@@ -48,6 +48,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: subagent
+    resource: "explore"
+    effect: allow
 ---
 Read AGENTS.md first; its rules outrank this prompt.
 
@@ -71,3 +74,5 @@ Load `review-pr` and `rust-style`; load `bevy-ecs` for ECS state and `efficient-
 - Check that the change is one issue and one crate group, and that it stays within the review budget.
 - Report findings in severity order with `path:line`, the rule or reason, and the smallest fix. Say when you found nothing.
 - Do not approve or merge. Report the verdict; the autopilot decides and continues.
+
+You may hand one search to the explore subagent; it is read-only and you stay the only writer. Use it for a map of crates, a call site or a data shape you could not find in three direct searches.

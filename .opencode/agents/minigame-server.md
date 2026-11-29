@@ -6,6 +6,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: subagent
+    resource: "explore"
+    effect: allow
   - action: shell
     resource: "git push *"
     effect: deny
@@ -71,3 +74,5 @@ Read AGENTS.md, docs/project/architecture.md and docs/project/agent-guide.md.
 - Commands read arguments and emit messages; they do not run the match.
 - No blocking, no allocation in a steady-state tick, no phase that calls update().
 - Test a pure rule as a kernel test and a flow through the production systems with App::update.
+
+You may hand one search to the explore subagent; it is read-only and you stay the only writer. Use it for a map of crates, a call site or a data shape you could not find in three direct searches.

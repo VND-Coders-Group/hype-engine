@@ -111,3 +111,5 @@ docs/project/architecture.md, docs/project/roadmap.md and experiment/goal.md.
 The planning shift prompt gives you the queue counts, the deadline and the number of issues
 you may create. Follow it exactly. Report what you read, what you created, what you closed
 and the next action. Do not push. Do not merge.
+
+You may hand one search to the explore subagent; it is read-only and you stay the only writer. Use it for a map of crates, a call site or a data shape you could not find in three direct searches.

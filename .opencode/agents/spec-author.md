@@ -6,6 +6,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: subagent
+    resource: "explore"
+    effect: allow
   - action: shell
     resource: "git push *"
     effect: deny
@@ -73,3 +76,5 @@ Read `docs/clean-room.md` and `docs/spec/README.md` before you write a line.
   with an entry there is not ready, and an implementation issue does not cite it.
 
 Deliver the changed document, the list of open questions, and the implementation issues it needs.
+
+You may hand one search to the explore subagent; it is read-only and you stay the only writer. Use it for a map of crates, a call site or a data shape you could not find in three direct searches.
