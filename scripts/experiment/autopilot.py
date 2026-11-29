@@ -713,7 +713,7 @@ Ship report: {directory / 'ship.md'}
                 h.remove_worktree(self.cfg, number, entry.get("branch", ""))
                 self.state.get("active", {}).pop(str(number), None)
                 h.notify(f"{self.cfg.run}: #{number} merged in #{pr_number}")
-                h.git("fetch", "origin", self.cfg.base_branch, "--prune", check=False)
+                self.commit_docs()
                 return
         failure = text or tail or f"the shipper exited {code}"
         if pr_number:
