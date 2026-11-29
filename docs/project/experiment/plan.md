@@ -5,65 +5,55 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-The first shift primed the pipeline with documents, not code. The showrunner wrote the
-season (The Lamplight Season: the Lantern & Line tavern, the Kept Door, the Rustfall,
-Relay Nine, Vetch, the Hark). The queue holds the RFD for the home of the chapter code,
-the specification of the hearth door loop, and the specification of the wilds and the
-first dungeon. Mid-shift the owner pushed 4d2d62e9f: the Owner mandate in
-experiment/goal.md delegates every determination to the autopilot, pre-approves every
-new crate and label, and makes the RFD a record, not a gate. The code issues cite RFD 9
-when it merges; no step waits on the owner. The owner's interventions are feature
-additions or removals, which arrive as live requests.
+The pipeline is documents, not code. No specification has landed yet: #4 (the hearth door
+loop) is in repair, #5 (the wilds and the first dungeon) is gated on it, and the RFD #3 is
+active again on the fix list of its second review. The season is complete — nights 01-07
+map one to one onto the seven days of the run, so no further chapter was asked of the
+showrunner. The new issue of this shift closes the last unclaimed spec on the minimum path
+below the Affliction: #6, Vetch's counter (#5 explicitly excludes the NPC trade).
 
 ## Next issues
 
-- #4 (active) the hearth door loop — a worker is writing docs/spec/hearth-door.md now.
-- #3 (ready, retried) the RFD — the second review found 8 findings; the fix list is on
-  the issue; the retry starts when the worker is free.
-- #5 (ready, gated) the wilds and the first dungeon — starts when #4 closes.
-- Next shift: the ADR for the application data store (before the first persistence
-  write), the trade specification for Vetch's counter, the Affliction specification for
-  the Hark, and the first code issue of the chapter, which cites RFD 9.
+- #3 (active) the RFD — the retry runs on the 8 findings from the second review.
+- #4 (ready, repairing) the hearth door loop — docs/spec/hearth-door.md.
+- #5 (ready, gated on #4) the wilds and the first dungeon — docs/spec/wilds-region.md.
+- #6 (ready, gated on #5) Vetch's counter — docs/spec/trade-counter.md.
+- Next shift, when a slot frees: the ADR for the application data store, then the
+  Affliction spec for the Hark, then the first code issue of the chapter, which cites RFD 9
+  and docs/spec/hearth-door.md.
 
 ## Decisions
 
 - No live request stands in experiment/goal.md: the Live requests section holds only the
-  template. No owner issue with the experiment label waits for adoption.
-- The RFD (#3) recommends one new layer-5 crate composed by the root mcrs app. The
-  mandate pre-approves it; the determination is recorded in the RFD, not asked.
-- The blocked #3 was retried, not split: the review findings are eight precise document
-  fixes in one file; the fix list and the rebase instruction are on the issue.
-- The engine facts the issues cite, checked this shift: the root package `mcrs` is the
-  server binary and composes `MinecraftServerPlugins`; dimensions come from the data
-  pack; the doors travel through the public message `ChangeDimensionRequest`; the demo
-  commands travel through `Worlds::teleport` via `add_command_effect`; a right-click on
-  a block is the public message `UseItemOnRequest`; `SpawnOverride` replaces the join
-  position of every joining player; per-player data can ride
-  `PersistedAppExt::register_persisted`; no application data store exists yet.
-- The evidence path: `tools/mcrs_minecraft_mcp` builds and starts the mcrs server; the
-  smoke test of the final release builds on it.
-- Two fragments appeared in this file during the shift that no session authored; their
-  content matches the Owner mandate the owner pushed at 14:06 UTC. I rewrote them in my
-  own wording above; the wording is mine, the mandate is the owner's.
+  template, and no owner issue with the experiment label waits for adoption.
+- The third spec issue is the trade counter, not the persistence ADR: the ADR gates only
+  the first persistence write, and #4 already defers the store, while the trade is a
+  definition-of-done row with no issue. The ADR stays next in line.
+- #6 depends on #5 for the terms of Relay Nine, the copper items and the chest; it does
+  not restate the dungeon.
+- The trade data is the gap the spec must name: `VillagerTrade` in
+  crates/mcrs_minecraft_game_registries is keys-only, `ClientboundMerchantOffers` exists in
+  the protocol, and no server-side merchant screen exists. #6 states the observable
+  behaviour and leaves the crate to the implementation issue.
+- Ready queue: #4, #5, #6 — three, the limit. Nothing was closed and nothing blocked.
 
 ## Risks
 
+- The supervisor's jobs fail with `provider.go-limit` (OpenCode Go monthly limit, 429,
+  reset in 8 days — after the deadline). Every job since 14:50 UTC has produced zero
+  output, and #4 plus #3 both show as active in different state files while neither has a
+  pushed branch. No planning decision can fix a provider limit; the run needs a model
+  the limit does not cover, or the owner turns on Extra Usage. Recorded on the dashboard.
 - The base branch is lint-red by one line of the owner's harness: a trailing comment at
   `scripts/experiment/autopilot.py:1245`. The path is protected, so no issue of this run
-  can fix it; the owner was asked on the dashboard. Until it is clean, every code pull
-  request fails its CI lint, while `docs/`-only pull requests skip it and keep merging.
-  The queue issues carry a baseline note.
-- A reviewer that counts the base defect as a finding of a branch can block that
-  branch; the retry instruction names it as the known baseline.
+  can fix it; `docs/`-only pull requests skip the lint and keep merging.
 - Nothing consumes `UseItemOnRequest` today except `BlockPlacePlugin`; the door plugin
   must coexist with it.
-- The trade layer is keys-only in the engine: Vetch's counter needs new runtime
-  behaviour on top of the registries.
+- A trade spec that names a merchant screen the engine lacks sends the implementer back;
+  the notes on #6 name the one seam to check first.
 - The Hark hunts by sound: a noise model for the wilds is a research step before the
   Affliction specification is final.
-- The application data store does not exist; the ADR must land before the first write.
 
 ## Blocked
 
-None. #3 was blocked after two review rounds and was retried with the fix list on the
-issue.
+None.
