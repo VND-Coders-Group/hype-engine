@@ -58,6 +58,13 @@ class DiffTest(unittest.TestCase):
         )
         self.assertEqual(h.protected_files(["src/main.rs"]), [])
 
+    def test_manifests(self) -> None:
+        self.assertEqual(
+            h.manifest_files(["Cargo.toml", "crates/a/Cargo.toml", "src/main.rs", "Cargo.lock"]),
+            ["Cargo.toml", "crates/a/Cargo.toml", "Cargo.lock"],
+        )
+        self.assertEqual(h.manifest_files(["src/main.rs"]), [])
+
 
 class IssueTest(unittest.TestCase):
     @classmethod

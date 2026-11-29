@@ -522,6 +522,14 @@ Write {directory / 'repair.md'} with the commands, the actual output and the nex
         if protected and "policy" not in labels:
             self.block(number, f"the diff changes a policy file: {', '.join(protected)}")
             return
+        manifests = h.manifest_files(files)
+        if manifests and "policy" not in labels:
+            self.block(number, f"the diff changes a manifest without the owner: {', '.join(manifests)}")
+            return
+        new_crates = h.new_crates(path, self.cfg.base_branch, files)
+        if new_crates and "policy" not in labels:
+            self.block(number, f"the diff adds a crate without an RFD: {', '.join(new_crates)}")
+            return
         brief = directory / "ship-brief.md"
         text = f"""# Ship brief
 

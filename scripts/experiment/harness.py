@@ -625,6 +625,27 @@ def protected_files(files: Iterable[str]) -> list[str]:
     return [file for file in files if any(file == p or file.startswith(p) for p in PROTECTED)]
 
 
+def manifest_files(files: Iterable[str]) -> list[str]:
+    return [
+        file
+        for file in files
+        if file == "Cargo.lock" or file == "Cargo.toml" or file.endswith("/Cargo.toml")
+    ]
+
+
+def new_crates(path: Path, base_branch: str, files: Iterable[str]) -> list[str]:
+    changed = {
+        file.split("/")[1]
+        for file in files
+        if file.startswith("crates/") and len(file.split("/")) > 2
+    }
+    if not changed:
+        return []
+    listing = git("ls-tree", "-d", "--name-only", f"origin/{base_branch}", "crates/", cwd=path, check=False)
+    existing = {line.rstrip("/").split("/")[-1] for line in listing.splitlines() if line.strip()}
+    return sorted(changed - existing)
+
+
 def issue(n: int) -> dict[str, Any]:
     return gh_json(
         "issue",
