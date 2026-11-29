@@ -6,3 +6,113 @@ themes, the progression and one chapter for each night.
 
 The story is player-facing. It does not change the technical scope, the layer rules or the
 clean-room rules.
+
+## The season
+
+**The Lamplight Season.** The world ended in a long, quiet rot; the season is the lamp that never went out.
+
+## The world
+
+The Rustfall is the generated post-apocalyptic region the players scavenge: a sky the colour of old iron, skeleton
+cities, roads that are only memory. Everything a player sees is server-side; no pack is promised.
+
+## The hub: the Lantern & Line
+
+The last hearth is a tavern in the shell of a dead station. The common room holds lamps, a wide stove, Mother Tallow
+behind the counter, and the Standing Lamp burning. The Kept Door past the counter wears the only fresh paint:
+a right-click takes a survivor into their own home, and the home's door brings them back. Past the buffers
+the dead line runs into the Rustfall. The tavern is spawn and respawn: whoever dies out there wakes up here.
+
+## The home
+
+Behind the Kept Door, your one room: a bed with a quilt, a salvage chest, a wardrobe. Copper spent at the Tally
+Slate changes the room where the player sees it: level one, Shelves, shelving over the chest; level two, the
+Little Stove, a corner stove with warm light of its own. Stretch: a garden bed, a workshop bench, a trophy wall.
+
+## The modes
+
+The Rounds is the one mode of the first chapter, and it is the loop: out the platform gate, loot a ruin or a
+dungeon, trade or turn in, get home before your nerve goes. There is no lobby and no arena here; the tavern is the
+hub, the wilds are the venue. Stretch modes: the Night Ledger, a nightly salvage contract; the Signal Run, a party
+delve down the line.
+
+## The map themes
+
+- The Lantern & Line: lamplit wood and iron inside a station shell, sealed against the grey.
+- The home: one small warm room, quilt-coloured, personal, growing.
+- The Rustfall wilds: ash flats, dead grass, skeleton cities, the dead line through it all.
+- Relay Nine: the first dungeon, a dead substation — humming nothing, a chest of copper and bright wire.
+- Stretch: the White Ward, a drowned clinic; the Bore, a transit tunnel; the Sunken Rows, a buried market.
+
+## The progression
+
+Copper is the common salvage and the coin of the Rustfall: it goes green, but it never goes away. A survivor turns
+scrap in at Vetch's counter and spends it at the Tally Slate, where it buys the room. Bright wire is the rare
+metal, priced into Vetch's one special offer. What a player carries home, the home remembers.
+
+## The NPCs
+
+Mother Tallow keeps the tavern. A safe presence and one line: "Sit down. The lamp stays on." Warmer is stretch.
+
+Vetch has a counter in Relay Nine. He takes scrap copper by the handful and counts it fairly: that is the turn-in.
+His one special offer is the Sealed Satchel — copper and one bright wire buys a pack the old world closed, and he
+will not let you open one where the dust can hear. What is inside, you find out at your own hearth.
+
+## The Affliction
+
+The Affliction is what the quiet rot left behind: things that used to be people, animals or machines, never the
+old stories' shambling dead. The Hark ships first: tall, wrong at the joints, blind, hunting by ear. It walks
+toward the last loud thing — a sprint, a pick, a slammed lid — while a crouch-walking survivor is nothing but
+weather, and a noise thrown far away pulls it there instead. Stretch: the Lodger, which only moves when nobody is
+looking; the Pale Custodian, which will not cross lamplight.
+
+## The chapters
+
+### Night 01 — The Lamp Still Burns
+
+You step out of the iron-coloured sky and the door shuts behind you: lamplight, a wide stove, Mother Tallow looks
+up. "Sit down. The lamp stays on." One door past the counter wears fresh paint and does not open yet.
+
+Ships: the tavern as the shared spawn and the respawn point.
+
+### Night 02 — The Kept Door
+
+Tonight the painted door opens, and it opens for you alone. Behind it: one room of your own — a bed with a quilt,
+a salvage chest, a wardrobe with room left in it. The door on your side takes you back to the lamplight.
+
+Ships: the personal home behind the Kept Door, and the door pair back to the tavern.
+
+### Night 03 — Out Along the Line
+
+The dead line runs out into the grey, and tonight you can walk it as far as your nerve holds. Skeleton cities,
+roads that are only memory. The tavern's light is a smudge on the horizon, enough to walk toward.
+
+Ships: the generated Rustfall, seeded and persistent, with the way home open.
+
+### Night 04 — Relay Nine
+
+Half a day down the line, a substation stands humming nothing. The switch room holds what the old world left in
+its pockets: a chest of copper scrap and one bright length of signal wire nobody has pulled in forty years.
+
+Ships: Relay Nine, the first dungeon, with its chest of copper and bright wire.
+
+### Night 05 — A Fair Count
+
+Vetch has a counter in the switch room. He takes copper by the handful and sells the one thing nobody else sells:
+a sealed satchel, never opened. He will not let you open one here — the dust, he says, has ears. Carry it home.
+
+Ships: Vetch and his trades, the copper turn-in, the Sealed Satchel, the first home upgrade.
+
+### Night 06 — Something Hears You
+
+Tonight the Rustfall answers back. The Hark walks the wilds and the ground around Relay Nine — meet it once and
+it stops being a horror story and becomes a rule everyone recites: loud dies, quiet goes home.
+
+Ships: the Hark, the first of the Affliction, a hunter of sound with a learnable weakness.
+
+### Night 07 — What Stays
+
+Tonight the server dies on purpose and comes back: the lamp is still on, the chest still holds your unopened
+satchel. The loop is whole, and the horizon waits: the White Ward, the Bore, the Sunken Rows, the Lodger.
+
+Ships: persistence across a restart, the acceptance evidence and the demo — the vertical slice complete.
