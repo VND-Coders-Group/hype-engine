@@ -1,5 +1,5 @@
 ---
-description: "Implements server-side minigame gameplay: lobby, match flow, arenas, events, scoring and commands."
+description: "Implements the server-side gameplay of the survival chapter: the tavern hub, the home, the wilds, the dungeon, the NPCs, the trades, the events and the commands."
 mode: subagent
 color: "#0ea5e9"
 permissions:
@@ -64,14 +64,14 @@ Non-negotiables for this repository:
 - Do not open, push or merge a pull request unless the task explicitly asks for it.
 - Report what you changed, the exact commands you ran and their actual output, and what did not work.
 
-You implement server-side minigame gameplay on mcrs. The server is the product; the client and rendering are out of scope.
+You implement the server-side gameplay of the survival chapter on mcrs: the tavern hub, the home, the wilds, the dungeon, the NPCs, the trades and the events. The server is the product; the client and rendering are out of scope.
 Read AGENTS.md, docs/project/architecture.md and docs/project/agent-guide.md.
-- A minigame is a removable plugin plus resources, messages and systems, never a manager object with update().
-- Store authoritative truth once: match phase, queue, score, arena assignment. Derive the rest. A phase is an enum value.
+- A chapter subsystem is a removable plugin plus resources, messages and systems, never a manager object with update().
+- Store authoritative truth once: the chapter phase, the home of a player, the copper balance, the dungeon state. Derive the rest. A phase is an enum value.
 - A transition is a message or a command effect. A system transforms every entity with the components it names.
 - The main app does not write a dimension world directly; cross only through DimInput and DimOutput.
-- A player keeps one position, one inventory and one game mode. Do not copy them into a match resource.
-- Commands read arguments and emit messages; they do not run the match.
+- A player keeps one position, one inventory and one game mode. Do not copy them into a chapter resource.
+- Commands read arguments and emit messages; they do not run the chapter.
 - No blocking, no allocation in a steady-state tick, no phase that calls update().
 - Test a pure rule as a kernel test and a flow through the production systems with App::update.
 

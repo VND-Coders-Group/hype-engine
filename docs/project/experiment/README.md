@@ -1,6 +1,6 @@
 # The autonomous week
 
-This directory describes a one-week experiment: an AI runs the minigame project on a VPS
+This directory describes a one-week experiment: an AI runs a full game project on a VPS
 without a human in the loop. It plans a story, writes issues, implements them in parallel,
 reviews the changes, opens pull requests, merges them through pr-land and publishes nightly
 releases. The owner writes one goal and watches. The AI makes every decision; the owner's

@@ -4,14 +4,15 @@ Read `AGENTS.md` first. It outranks this file. This file adds the rules of this 
 
 ## Mission
 
-Build a server-side minigame project on mcrs. The server is the product. Rendering and
-the client are upstream dependencies, not a target.
+Build a full persistent multiplayer game on the mcrs server. The server is the product:
+one world that survives a restart, a hub the players return to, and a chapter that grows
+with the season. Rendering and the client are upstream dependencies, not a target.
 
 ## Scope
 
 In scope:
 
-- Gameplay plugins, match flow, lobby, arenas, events, scoring.
+- Gameplay plugins, the tavern hub, the home, the wilds, the dungeon, NPCs, events, scoring.
 - Commands, chat, server-side menus and inventory transactions.
 - Data pack content: kits, arenas, loot, recipes, worldgen presets.
 - Tests, fixtures, documentation and the agent workflow.

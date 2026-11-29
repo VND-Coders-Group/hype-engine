@@ -36,6 +36,9 @@ Build the first playable chapter of a post-apocalyptic survival server on mcrs: 
 tavern that is the last safe hearth, a personal home behind its door, and a generated
 wilderness of ruins, dungeons, scavengers and the Affliction.
 
+This is a full game, not a minigame: the tavern is a hub in a persistent world, not a lobby,
+and no match resets the world. The chapter is the game's first season, not a round.
+
 The player loop is the product:
 
 join -> tavern -> right-click the tavern door -> your home -> right-click the home door ->
@@ -199,9 +202,9 @@ carries the `policy` label. No crate or protocol change is expected.
 
 - The server is the product. The vanilla client is the observer. No client, renderer, GUI,
   mesh, model or resource-pack code. No client mod.
-- Follow AGENTS.md and docs/project/architecture.md. A minigame is a plugin plus resources,
-  messages and systems, not a manager object. The main app crosses to a dimension only
-  through DimInput and DimOutput.
+- Follow AGENTS.md and docs/project/architecture.md. A chapter subsystem is a removable
+  plugin plus resources, messages and systems, not a manager object. The main app crosses to
+  a dimension only through DimInput and DimOutput.
 - One issue is one branch and one pull request. At most 1000 added lines and one crate
   group, unless the issue carries the matching label. The owner has pre-approved the
   large-change and multi-crate labels; the AI adds them when the issue scope needs them.
