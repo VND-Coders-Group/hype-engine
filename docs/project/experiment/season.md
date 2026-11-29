@@ -1,7 +1,7 @@
 # Season 1
 
 The showrunner writes this file during the first planning shift. It is the creative
-direction of the server: the world, the hub, the name of the season, the modes, the map
+direction of the server: the world, the hub, the name of the season, the loop and the events, the map
 themes, the progression and one chapter for each night.
 
 The story is player-facing. It does not change the technical scope, the layer rules or the
@@ -29,11 +29,11 @@ Behind the Kept Door, your one room: a bed with a quilt, a salvage chest, a ward
 Slate changes the room where the player sees it: level one, Shelves, shelving over the chest; level two, the
 Little Stove, a corner stove with warm light of its own. Stretch: a garden bed, a workshop bench, a trophy wall.
 
-## The modes
+## The loop and the events
 
-The Rounds is the one mode of the first chapter, and it is the loop: out the platform gate, loot a ruin or a
+The Rounds is the loop of the first chapter: out the platform gate, loot a ruin or a
 dungeon, trade or turn in, get home before your nerve goes. There is no lobby and no arena here; the tavern is the
-hub, the wilds are the venue. Stretch modes: the Night Ledger, a nightly salvage contract; the Signal Run, a party
+hub, the wilds are the venue. Stretch events: the Night Ledger, a nightly salvage contract; the Signal Run, a party
 delve down the line.
 
 ## The map themes
