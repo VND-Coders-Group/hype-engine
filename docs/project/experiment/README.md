@@ -113,7 +113,8 @@ next. The final release carries the retrospective and the demo.
 - A pre-push hook rejects a push to main and a non-fast-forward update.
 - The shipper is the only role with git push. The implementers deny it.
 - The autopilot and the shipper deny gh pr merge. pr-land is the only merge path.
-- The supervisor stops a step that runs longer than two hours.
+- The supervisor stops a step that runs longer than the step timeout in the goal. The
+  template uses three hours, which covers a cold build of the workspace.
 - A failed issue gets at most three attempts. Then it is blocked and the next planning shift
   decides: retry, split, re-scope or close.
 - The run stops at the deadline even when the queue is full.

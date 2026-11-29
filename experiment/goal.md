@@ -7,6 +7,7 @@ duration: 7d
 max_workers: 3
 max_ready: 5
 max_cost_usd: 0
+step_timeout: 3h
 plan_interval: 6h
 release_interval: 24h
 audit_interval: 24h
@@ -52,7 +53,7 @@ a result in the world.
 - Workers: the number above at the same time.
 - Cost: set max_cost_usd above, or EXPERIMENT_MAX_COST_USD in experiment/config.env.
   0 means no limit. The supervisor records the cost that each OpenCode step reports.
-- A step that runs longer than two hours is stopped and counted as a failure.
+- A step that runs longer than three hours is stopped and counted as a failure.
 - The owner can stop the run at any time with scripts/experiment/stop.sh.
 
 ## Notes for the AI

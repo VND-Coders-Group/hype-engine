@@ -171,7 +171,7 @@ def config() -> Config:
         release_interval=duration("release_interval", "24h"),
         audit_interval=duration("audit_interval", "24h"),
         tick=duration("tick", "30s"),
-        step_timeout=duration("step_timeout", "2h"),
+        step_timeout=duration("step_timeout", "3h"),
         max_cost_usd=float(raw_cost),
         deadline=deadline,
         worktree_root=worktree_root,
