@@ -88,6 +88,7 @@ class Supervisor:
             self.state["labels_ready"] = True
         issues.dashboard(self.state, self.cfg)
         self.state["last_dashboard_at"] = h.iso()
+        self.commit_docs()
         if not self.state.get("last_release_at"):
             self.state["last_release_at"] = h.iso()
         if not self.state.get("last_audit_at"):
@@ -1035,14 +1036,17 @@ with observed evidence only.
             return
         h.git("fetch", "origin", self.cfg.base_branch, "--prune", check=False)
         status = h.run(["git", "status", "--porcelain"], cwd=h.ROOT, check=False).stdout.strip()
+        allowed = ("docs/project/experiment/", "experiment/goal.md")
         if status:
-            lines = [line for line in status.splitlines() if "docs/project/experiment/" not in line]
+            lines = [
+                line for line in status.splitlines() if not any(path in line for path in allowed)
+            ]
             if lines:
                 h.append_event(self.state, "docs", "the main checkout is dirty outside the experiment docs")
                 return
-            h.run(["git", "add", "docs/project/experiment"], cwd=h.ROOT, check=False)
+            h.run(["git", "add", "docs/project/experiment", "experiment/goal.md"], cwd=h.ROOT, check=False)
             h.run(
-                ["git", "commit", "-m", "docs(experiment): record the live plan and the evidence"],
+                ["git", "commit", "-m", "docs(experiment): record the goal, the live plan and the evidence"],
                 cwd=h.ROOT,
                 check=False,
             )
