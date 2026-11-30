@@ -29,7 +29,7 @@ import harness as h
 import issues
 import release
 
-MAX_REPAIRS = 3
+MAX_REPAIRS = 6
 MAX_IMPLEMENT_ATTEMPTS = 3
 PLAN_RETRY = h.parse_duration("20m")
 IDLE_PLAN_RETRY = h.parse_duration("30m")
