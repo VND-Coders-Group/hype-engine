@@ -2,9 +2,9 @@
 
 This document states the keeper of the tavern. A survivor enters the tavern, meets the keeper,
 and reads the one line that the keeper gives. The document states the keeper data, the keeper
-entity, the meeting, the line, the absence of a screen, the absence of a trade and the absence of
-per-player state. It does not state the tavern shape, the hearth door, the home, the counter of
-Relay Nine, its offers or the Affliction.
+entity and the meeting. It states the line, the absence of a screen and the absence of a trade. It
+states the absence of per-player state. It does not state the tavern shape, the hearth door, the
+home, the counter of Relay Nine, its offers or the Affliction.
 
 `hearth-door.md` owns the tavern, the tavern shape, the tavern spawn point and the tavern arrival
 point. `trade-counter.md` owns the counter of Relay Nine, its offer set and its merchant screen.
@@ -80,10 +80,14 @@ protocol packets, a second NPC and the Affliction.
   keeper is not empty. The line is not empty. The keeper data states one keeper position, one
   keeper entity type, one custom name and one line. The keeper data states no offer set, no trade,
   no quest and no per-player state.
-- **Edge cases:** the load fails with an error that names the part when a part of the keeper data
-  is absent, when the keeper position is not a free position, when the keeper entity type is not
-  an entry of the registry `minecraft:entity_type`, when the keeper entity type is not a living
-  entity type, when the custom name of the keeper is empty or when the line is empty.
+- **Edge cases:** the load fails with an error for each of these conditions, and the error names
+  the part:
+  - a part of the keeper data is absent;
+  - the keeper position is not a free position;
+  - the keeper entity type is not an entry of the registry `minecraft:entity_type`;
+  - the keeper entity type is not a living entity type;
+  - the custom name of the keeper is empty;
+  - the line is empty.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the keeper, her place, her body,
 her name and her line are content of the data pack. A fixed coordinate, a fixed entity type or a
@@ -94,10 +98,10 @@ fixed line binds the chapter to one tavern.
 - **Observer:** the player.
 - **Behavior:** the server makes one keeper when the server places the tavern shape. The keeper is
   an entity of the keeper entity type. The keeper stands at the keeper position. The tavern holds
-  one keeper. The server does not make a keeper for a player, for a join, for a respawn, for a
-  meeting or for a restart. A player who enters the tavern sees one keeper.
-- **Edge cases:** two players who enter the tavern see the same keeper. A restart keeps one keeper
-  at the keeper position and does not make a second keeper.
+  one keeper. The server does not make a keeper for a player, for a join, for a respawn or for a
+  meeting. A player who enters the tavern sees one keeper.
+- **Edge cases:** two players who enter the tavern see the same keeper. A restart restores one
+  keeper at the keeper position and does not make a second keeper.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the keeper is one presence of the
 tavern, not a copy for each player. A keeper for each player breaks the shared room.
@@ -139,8 +143,8 @@ the keeper gives. A line to every player in the tavern is noise for a player who
 - **Observer:** the player.
 - **Behavior:** every meeting of a player with the keeper sends the line. A second meeting sends
   the same line as the first meeting. The line does not change with the number of meetings, the
-  player, the time of day, the state of the world or the number of players in the tavern. The
-  keeper does not select the line at random. A meeting has no cooldown.
+  player or the time of day. It does not change with the state of the world or the number of
+  players in the tavern. The keeper does not select the line at random. A meeting has no cooldown.
 - **Edge cases:** a player who meets the keeper many times reads the same line every time. Two
   players who meet the keeper read the same line. A meeting that follows another meeting sends
   the line.
@@ -168,11 +172,11 @@ set that the tavern does not have.
 ### TKV-007: The keeper keeps no per-player state
 
 - **Observer:** the server and the player.
-- **Behavior:** the keeper holds no record of a meeting, of a player, of a count, of a cooldown, of
-  a welcome, of a quest or of a progress value. The keeper is one entity of the save, not one
-  entity for each player. The save holds no value of the keeper for one player. A meeting writes
-  no value to the save. The keeper gives no quest and tracks no quest. A meeting changes no field
-  of the player.
+- **Behavior:** the keeper holds no record of a meeting, of a player or of a count. It holds no
+  record of a cooldown, of a welcome, of a quest or of a progress value. The keeper is one entity
+  of the tavern, not one entity for each player. The save holds no value of the keeper for one
+  player. A meeting writes no value to the save. The keeper gives no quest and tracks no quest. A
+  meeting changes no field of the player.
 - **Edge cases:** a player who meets the keeper one hundred times reads the same line at the
   hundredth meeting. A player who meets the keeper after a restart reads the same line.
 
