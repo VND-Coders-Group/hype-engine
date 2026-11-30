@@ -195,3 +195,19 @@ season — not tonight, and not because anyone failed to earn it. The bed is mad
 
 Ships: nothing new. The lamp, the door and the fair count already stand, and the season has kept every promise it
 made.
+
+## The words the run ships
+
+The lines the places of this run carry. None of them names a place the lamp has not reached yet.
+
+- **Mother Tallow**, behind the counter on the first join and again when a survivor wakes at the tavern after a
+  death: "Sit down. The lamp stays on." She never asks what happened.
+- **Vetch's counter.** Turn-in: "Eight scrap, one tally, counted fair." The satchel: "Twelve scrap and a length
+  of bright wire. Not here — the dust has ears. Open it at your own hearth." Refusal: "Short. Count it again."
+- **The Hark.** The name over it is `Hark`. What a survivor learns: "It has no eyes; it goes to the last loud
+  thing — walk soft, or break something somewhere else."
+- **The Sealed Satchel**, opened at the home: a folded notice in a hand that is not Vetch's, a copper tally worn
+  smooth and older than the tavern, and — written into the notice, not carried — a key cut for a door the lamp
+  has not reached.
+- **The three threshold signs.** The platform gate: "Loud dies. Quiet goes home." Vetch's counter: "Counted
+  fair." Beside the Kept Door: "The lamp stays on."
