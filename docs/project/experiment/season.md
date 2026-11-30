@@ -147,7 +147,20 @@ not care which way you are facing.
 Ships: the Bore behind the maintenance stair, its wall caches of copper and bright wire, the bulkhead doors that
 close behind the player, and the Lodger, which only moves while nobody is looking.
 
-## After Night 10 — the horizon
+### Night 11 — The Last Stall
+
+Past the Bore's last bulkhead the tunnel does not end; it opens. The Sunken Rows are a market that
+outlived its customers — silt to the knee, awnings rotted to lace, every price still chalked on its
+board — and nothing hunts there, because even the Affliction has no use for a market. The stalls
+give up their copper by the armful, the vault row behind them still holds the safes the rot never
+opened, and you cannot carry it all. The Rows are not this run's work; they are the walk after it,
+and that walk ends at the Tally Slate's last row — a trophy wall, where what a survivor carried home
+stops being cargo.
+
+Ships: the Sunken Rows past the Bore's last bulkhead, its stalls and unopened vault safes, and the
+Tally Slate's last row, the trophy wall.
+
+## After Night 11 — the horizon
 
 The Rounds do not end at Night 10; they deepen. Past the Bore's bulkheads the Rustfall keeps its last named pocket,
 the Sunken Rows' buried market, and the Affliction keeps names the lamp has not met yet. None of that is promised for
