@@ -488,16 +488,17 @@ class Job:
             return ""
         return "\n".join(content[-lines:])
 
-    def usage(self) -> tuple[float, int, int, str | None]:
+    def usage(self) -> tuple[float, int, int, int, str | None]:
         self.close()
         cost = 0.0
-        tokens = 0
+        input_tokens = 0
+        output_tokens = 0
         steps = 0
         session = None
         try:
             lines = self.log_path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
-            return cost, tokens, steps, session
+            return cost, input_tokens, output_tokens, steps, session
         for line in lines:
             try:
                 event = json.loads(line)
@@ -512,15 +513,37 @@ class Job:
                     cost += float(value)
                 usage = part.get("tokens") or {}
                 if isinstance(usage, dict):
-                    tokens += int(usage.get("input", 0)) + int(usage.get("output", 0))
-        return cost, tokens, steps, session
+                    cache = usage.get("cache") or {}
+                    input_tokens += (
+                        int(usage.get("input", 0))
+                        + int(cache.get("read", 0))
+                        + int(cache.get("write", 0))
+                    )
+                    output_tokens += int(usage.get("output", 0)) + int(usage.get("reasoning", 0))
+        return cost, input_tokens, output_tokens, steps, session
+
+
+IN_PRICE_PER_M = 0.036
+OUT_PRICE_PER_M = 0.50
+
+
+def priced_cost(input_tokens: int, output_tokens: int) -> float:
+    return round(
+        input_tokens / 1_000_000 * IN_PRICE_PER_M + output_tokens / 1_000_000 * OUT_PRICE_PER_M,
+        6,
+    )
 
 
 def record_usage(state: dict[str, Any], job: Job) -> None:
-    cost, tokens, steps, session = job.usage()
+    provider_cost, input_tokens, output_tokens, steps, session = job.usage()
     usage = state.setdefault("usage", {"cost_usd": 0.0, "tokens": 0, "steps": 0})
-    usage["cost_usd"] = round(float(usage.get("cost_usd", 0.0)) + cost, 6)
-    usage["tokens"] = int(usage.get("tokens", 0)) + tokens
+    usage["cost_usd"] = round(
+        float(usage.get("cost_usd", 0.0)) + priced_cost(input_tokens, output_tokens), 6
+    )
+    usage["provider_cost_usd"] = round(float(usage.get("provider_cost_usd", 0.0)) + provider_cost, 6)
+    usage["tokens"] = int(usage.get("tokens", 0)) + input_tokens + output_tokens
+    usage["input_tokens"] = int(usage.get("input_tokens", 0)) + input_tokens
+    usage["output_tokens"] = int(usage.get("output_tokens", 0)) + output_tokens
     usage["steps"] = int(usage.get("steps", 0)) + steps
     if session:
         usage["last_session"] = session
@@ -777,9 +800,11 @@ def usage_summary(cfg: Config, state: dict[str, Any]) -> str:
     usage = state.get("usage", {})
     cost = float(usage.get("cost_usd", 0.0))
     tokens = int(usage.get("tokens", 0))
-    if cfg.max_cost_usd > 0:
-        return f"${cost:.2f} / ${cfg.max_cost_usd:.2f}, {tokens:,} tokens"
-    return f"${cost:.2f}, {tokens:,} tokens"
+    spent_in = int(usage.get("input_tokens", 0))
+    spent_out = int(usage.get("output_tokens", 0))
+    rate = f"${IN_PRICE_PER_M:.3f}/${OUT_PRICE_PER_M:.2f} per 1M tokens"
+    head = f"${cost:.2f} estimated / ${cfg.max_cost_usd:.2f}" if cfg.max_cost_usd > 0 else f"${cost:.2f} estimated"
+    return f"{head}, {tokens:,} tokens (in {spent_in:,}, out {spent_out:,}; {rate})"
 
 
 class RunLock:
