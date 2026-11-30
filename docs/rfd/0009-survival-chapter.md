@@ -169,6 +169,12 @@ The chapter writes no engine code. It uses the public points that exist today:
   store says otherwise;
 - the demo commands register with `AppCommandsExt::add_command`.
 
+The block-break guard is a public point. A dimension plugin inserts the positions of the hearth door,
+the home door and the wilds gate into the resource `ProtectedBlocks` of
+`mcrs_minecraft_engine_world::block_protection`, one per dimension sub-app. A break request at a
+protected position leaves the block, produces no drop and sends no destruction; a position that the
+resource does not hold breaks as before. The chapter still writes no engine code.
+
 Each rule of the chapter is a new behaviour: the door travel, the upgrade, the trade, the creature. A
 behaviour starts with a specification under `docs/spec/` that has no open question, as the goal
 requires. This RFD names the home of the code, not the rules.

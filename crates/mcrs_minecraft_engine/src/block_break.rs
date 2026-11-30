@@ -25,6 +25,7 @@ use mcrs_minecraft_block::fluid_keys::Fluid;
 use mcrs_minecraft_block_break::{Dig, Finish};
 use mcrs_minecraft_core::Direction;
 use mcrs_minecraft_engine_world::block_drops::BlockBroken;
+use mcrs_minecraft_engine_world::block_protection::ProtectedBlocks;
 use mcrs_minecraft_engine_world::block_update::{BlockSetRequest, remove_block};
 use mcrs_minecraft_engine_world::entity::physics::Transform;
 use mcrs_minecraft_engine_world::entity::player::Player;
@@ -77,6 +78,7 @@ impl Plugin for BlockBreakPlugin {
         app.add_message::<UseItemOnRequest>();
         app.add_message::<BlockActionAck>();
         app.add_message::<BlockBroken>();
+        app.init_resource::<ProtectedBlocks>();
         app.add_observer(handle_player_action);
         app.add_observer(handle_use_item_on);
         app.init_resource::<Diggers>();
@@ -389,6 +391,7 @@ fn break_blocks(
     mut changes: MessageWriter<ColumnChange>,
     world: WorldView,
     definitions: Option<Res<Blocks>>,
+    protection: Res<ProtectedBlocks>,
     mut blocks: MessageWriter<BlockSetRequest>,
     mut broken_blocks: MessageWriter<BlockBroken>,
     mut diggers: ResMut<Diggers>,
@@ -406,6 +409,9 @@ fn break_blocks(
             continue;
         };
         let pos = request.block_pos;
+        if protection.contains(pos) {
+            continue;
+        }
         let eye = eye_position(transform.translation, body.dimensions());
         let limit = reach(body.attributes);
         if !limit.is_some_and(|limit| in_reach(eye, pos, limit)) {
@@ -562,7 +568,18 @@ fn handle_player_action(
 
 #[cfg(test)]
 mod tests {
+    use bevy_app::Last;
+    use bevy_ecs::resource::Resource;
+    use bevy_ecs::system::SystemState;
+    use bevy_time::{TimePlugin, TimeUpdateStrategy};
+    use mcrs_minecraft_engine_registries::test_corpus;
+    use mcrs_minecraft_engine_world::palette::{ChunkBlocks, SectionStates};
+    use mcrs_minecraft_engine_world::voxel_update::{BlockPlaced, CellBlockWrite, apply_write};
+    use mcrs_minecraft_engine_world::world::dimension::DimensionTypeConfig;
+    use mcrs_minecraft_engine_world::world::storage::section::SectionIndex;
+    use mcrs_minecraft_engine_world::world::storage::view::{WorldView, WorldViewMut};
     use mcrs_minecraft_pose::Pose;
+    use mcrs_voxel::SectionPos;
 
     use super::*;
     use crate::player_dimensions::player_dimensions;
@@ -637,6 +654,169 @@ mod tests {
                 player_dimensions(Pose::Crouching, None)
             ),
             DVec3::new(1.0, 2.0 + f64::from(1.27_f32), 3.0)
+        );
+    }
+
+    #[derive(Resource, Default)]
+    struct Observed {
+        broken: Vec<BlockBroken>,
+        writes: Vec<(BlockPos, BlockStateId)>,
+        destructions: Vec<BlockPos>,
+    }
+
+    fn observe(
+        mut broken: MessageReader<BlockBroken>,
+        mut writes: MessageReader<BlockSetRequest>,
+        mut changes: MessageReader<ColumnChange>,
+        mut observed: ResMut<Observed>,
+    ) {
+        observed.broken.extend(broken.read().copied());
+        observed.writes.extend(
+            writes
+                .read()
+                .map(|request| (request.pos, request.new_state)),
+        );
+        observed
+            .destructions
+            .extend(changes.read().filter_map(|change| match &change.payload {
+                PacketPayload::BlockDestruction(destruction) => Some(destruction.pos),
+                _ => None,
+            }));
+    }
+
+    fn block_at(app: &mut App, dimension: Entity, pos: BlockPos) -> Option<BlockStateId> {
+        let mut state: SystemState<WorldView> = SystemState::new(app.world_mut());
+        let view = state.get(app.world()).expect("valid params");
+        view.get(dimension)?.block(pos).ok()
+    }
+
+    fn apply_request(app: &mut App, dimension: Entity, request: CellBlockWrite) {
+        let mut state: SystemState<(WorldViewMut, MessageWriter<BlockPlaced>)> =
+            SystemState::new(app.world_mut());
+        let (mut blocks, mut placed) = state.get_mut(app.world_mut()).expect("valid params");
+        apply_write(&mut blocks, &mut placed, dimension, request);
+        state.apply(app.world_mut());
+    }
+
+    #[test]
+    fn a_protected_block_is_not_broken_until_the_protection_is_removed() {
+        let (blocks, _) = test_corpus();
+        let block_state = blocks.default_state_of(Block::ShortGrass.id());
+        let pos = BlockPos::new(2, 0, 3);
+
+        let mut app = App::new();
+        app.add_plugins((TimePlugin, BlockBreakPlugin))
+            .add_message::<OutboundPlayerPacket>()
+            .add_message::<ColumnChange>()
+            .add_message::<BlockSetRequest>()
+            .add_message::<BlockPlaced>()
+            .insert_resource(blocks.clone())
+            .insert_resource(TimeUpdateStrategy::FixedTimesteps(1))
+            .init_resource::<Observed>()
+            .add_systems(Last, observe);
+
+        let world = app.world_mut();
+        let section_entity = world.spawn_empty().id();
+        let section_pos = SectionPos::new(0, 0, 0);
+        let mut index = SectionIndex::new();
+        index.insert(section_pos, section_entity);
+        index.land(
+            section_pos,
+            section_entity,
+            ChunkBlocks::new(SectionStates::homogeneous(block_state)),
+            None,
+            false,
+        );
+        let dimension = world.spawn((index, DimensionTypeConfig::new(0, 32))).id();
+        let player = world
+            .spawn((
+                Player,
+                Owner(PlayerSession(1)),
+                PlayerGameMode(GameMode::Survival),
+                Pose::Standing,
+                InDimension(dimension),
+                Transform::from_xyz(2.5, 0.5, 3.5),
+                ClientOnGround(true),
+                BreakSession::default(),
+            ))
+            .id();
+        app.update();
+        assert_eq!(
+            block_at(&mut app, dimension, pos),
+            Some(block_state),
+            "the block starts as the placed block"
+        );
+
+        let request = |sequence| BlockActionRequest {
+            action: PlayerAction::StartDestroyBlock,
+            block_pos: pos,
+            face: Direction::Up,
+            entity: player,
+            sequence: VarInt(sequence),
+        };
+
+        app.world_mut()
+            .resource_mut::<ProtectedBlocks>()
+            .insert(pos);
+        app.world_mut().write_message(request(0));
+        app.update();
+
+        {
+            let observed = app.world().resource::<Observed>();
+            assert!(
+                observed.broken.is_empty(),
+                "a protected block writes no BlockBroken"
+            );
+            assert!(
+                !observed.writes.iter().any(|(at, _)| *at == pos),
+                "a protected block is not written"
+            );
+            assert!(
+                !observed.destructions.contains(&pos),
+                "a protected block sends no destruction"
+            );
+        }
+        assert_eq!(
+            block_at(&mut app, dimension, pos),
+            Some(block_state),
+            "the protected block stays"
+        );
+
+        *app.world_mut().resource_mut::<Observed>() = Observed::default();
+        app.world_mut()
+            .resource_mut::<ProtectedBlocks>()
+            .remove(pos);
+        app.world_mut().write_message(request(1));
+        app.update();
+
+        let write = {
+            let observed = app.world().resource::<Observed>();
+            assert_eq!(observed.broken.len(), 1, "the block writes one BlockBroken");
+            assert_eq!(
+                observed.broken[0].at, pos,
+                "the BlockBroken names the block"
+            );
+            observed
+                .writes
+                .iter()
+                .find(|(at, new_state)| *at == pos && *new_state == BlockStateId::AIR)
+                .copied()
+                .expect("the break writes the block as air")
+        };
+        apply_request(
+            &mut app,
+            dimension,
+            CellBlockWrite {
+                pos: write.0,
+                new_state: write.1,
+                flags: mcrs_minecraft_simulation::BlockUpdateFlags::ALL,
+                recursion_left: 512,
+            },
+        );
+        assert_eq!(
+            block_at(&mut app, dimension, pos),
+            Some(BlockStateId::AIR),
+            "the unprotected block is broken"
         );
     }
 }
