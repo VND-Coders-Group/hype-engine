@@ -698,129 +698,200 @@ mod tests {
         state.apply(app.world_mut());
     }
 
-    #[test]
-    fn a_protected_block_is_not_broken_until_the_protection_is_removed() {
-        let (blocks, _) = test_corpus();
-        let block_state = blocks.default_state_of(Block::ShortGrass.id());
-        let slow_state = blocks.default_state_of(Block::Stone.id());
-        let pos = BlockPos::new(2, 0, 3);
-        let slow_pos = BlockPos::new(0, 0, 3);
+    struct ProtectedScene {
+        app: App,
+        dimension: Entity,
+        player: Entity,
+        pos: BlockPos,
+        slow_pos: BlockPos,
+        block_state: BlockStateId,
+        slow_state: BlockStateId,
+    }
 
-        let mut app = App::new();
-        app.add_plugins((TimePlugin, BlockBreakPlugin))
-            .add_message::<OutboundPlayerPacket>()
-            .add_message::<ColumnChange>()
-            .add_message::<BlockSetRequest>()
-            .add_message::<BlockPlaced>()
-            .insert_resource(blocks.clone())
-            .insert_resource(TimeUpdateStrategy::FixedTimesteps(1))
-            .init_resource::<Observed>()
-            .add_systems(Last, observe);
+    impl ProtectedScene {
+        fn new() -> Self {
+            let (blocks, _) = test_corpus();
+            let block_state = blocks.default_state_of(Block::ShortGrass.id());
+            let slow_state = blocks.default_state_of(Block::Stone.id());
+            let pos = BlockPos::new(2, 0, 3);
+            let slow_pos = BlockPos::new(0, 0, 3);
 
-        let world = app.world_mut();
-        let section_entity = world.spawn_empty().id();
-        let section_pos = SectionPos::new(0, 0, 0);
-        let mut index = SectionIndex::new();
-        index.insert(section_pos, section_entity);
-        index.land(
-            section_pos,
-            section_entity,
-            ChunkBlocks::new(SectionStates::homogeneous(block_state)),
-            None,
-            false,
-        );
-        let dimension = world.spawn((index, DimensionTypeConfig::new(0, 32))).id();
-        let player = world
-            .spawn((
-                Player,
-                Owner(PlayerSession(1)),
-                PlayerGameMode(GameMode::Survival),
-                Pose::Standing,
-                InDimension(dimension),
-                Transform::from_xyz(2.5, 0.5, 3.5),
-                ClientOnGround(true),
-                BreakSession::default(),
-            ))
-            .id();
-        app.update();
-        assert_eq!(
-            block_at(&mut app, dimension, pos),
-            Some(block_state),
-            "the block starts as the placed block"
-        );
-        apply_request(
-            &mut app,
-            dimension,
-            CellBlockWrite {
-                pos: slow_pos,
-                new_state: slow_state,
-                flags: mcrs_minecraft_simulation::BlockUpdateFlags::ALL,
-                recursion_left: 512,
-            },
-        );
-        assert_eq!(
-            block_at(&mut app, dimension, slow_pos),
-            Some(slow_state),
-            "the slow block starts as the placed block"
-        );
+            let mut app = App::new();
+            app.add_plugins((TimePlugin, BlockBreakPlugin))
+                .add_message::<OutboundPlayerPacket>()
+                .add_message::<ColumnChange>()
+                .add_message::<BlockSetRequest>()
+                .add_message::<BlockPlaced>()
+                .insert_resource(blocks.clone())
+                .insert_resource(TimeUpdateStrategy::FixedTimesteps(1))
+                .init_resource::<Observed>()
+                .add_systems(Last, observe);
 
-        let request = |pos, sequence| BlockActionRequest {
-            action: PlayerAction::StartDestroyBlock,
-            block_pos: pos,
-            face: Direction::Up,
-            entity: player,
-            sequence: VarInt(sequence),
-        };
-
-        app.world_mut()
-            .resource_mut::<ProtectedBlocks>()
-            .insert(pos);
-        app.world_mut()
-            .resource_mut::<ProtectedBlocks>()
-            .insert(slow_pos);
-        app.world_mut().write_message(request(pos, 0));
-        app.world_mut().write_message(request(slow_pos, 1));
-        app.update();
-
-        {
-            let observed = app.world().resource::<Observed>();
-            assert!(
-                observed.broken.is_empty(),
-                "a protected block writes no BlockBroken"
+            let world = app.world_mut();
+            let section_entity = world.spawn_empty().id();
+            let section_pos = SectionPos::new(0, 0, 0);
+            let mut index = SectionIndex::new();
+            index.insert(section_pos, section_entity);
+            index.land(
+                section_pos,
+                section_entity,
+                ChunkBlocks::new(SectionStates::homogeneous(block_state)),
+                None,
+                false,
             );
-            assert!(
-                !observed.writes.iter().any(|(at, _)| *at == pos),
-                "a protected block is not written"
+            let dimension = world.spawn((index, DimensionTypeConfig::new(0, 32))).id();
+            let player = world
+                .spawn((
+                    Player,
+                    Owner(PlayerSession(1)),
+                    PlayerGameMode(GameMode::Survival),
+                    Pose::Standing,
+                    InDimension(dimension),
+                    Transform::from_xyz(2.5, 0.5, 3.5),
+                    ClientOnGround(true),
+                    BreakSession::default(),
+                ))
+                .id();
+            app.update();
+            assert_eq!(
+                block_at(&mut app, dimension, pos),
+                Some(block_state),
+                "the block starts as the placed block"
             );
-            assert!(
-                !observed.destructions.contains(&slow_pos),
-                "a protected slow block sends no destruction"
+            apply_request(
+                &mut app,
+                dimension,
+                CellBlockWrite {
+                    pos: slow_pos,
+                    new_state: slow_state,
+                    flags: mcrs_minecraft_simulation::BlockUpdateFlags::ALL,
+                    recursion_left: 512,
+                },
             );
+            assert_eq!(
+                block_at(&mut app, dimension, slow_pos),
+                Some(slow_state),
+                "the slow block starts as the placed block"
+            );
+            Self {
+                app,
+                dimension,
+                player,
+                pos,
+                slow_pos,
+                block_state,
+                slow_state,
+            }
         }
+
+        fn request(&self, pos: BlockPos, sequence: i32) -> BlockActionRequest {
+            BlockActionRequest {
+                action: PlayerAction::StartDestroyBlock,
+                block_pos: pos,
+                face: Direction::Up,
+                entity: self.player,
+                sequence: VarInt(sequence),
+            }
+        }
+
+        fn write(&mut self, pos: BlockPos, sequence: i32) {
+            let request = self.request(pos, sequence);
+            self.app.world_mut().write_message(request);
+        }
+
+        fn tick(&mut self) {
+            self.app.update();
+        }
+
+        fn requests(&mut self, requests: &[(BlockPos, i32)]) {
+            for (pos, sequence) in requests {
+                self.write(*pos, *sequence);
+            }
+            self.tick();
+        }
+
+        fn protect(&mut self, pos: BlockPos) {
+            self.app
+                .world_mut()
+                .resource_mut::<ProtectedBlocks>()
+                .insert(pos);
+        }
+
+        fn unprotect(&mut self, pos: BlockPos) {
+            self.app
+                .world_mut()
+                .resource_mut::<ProtectedBlocks>()
+                .remove(pos);
+        }
+
+        fn block_at(&mut self, pos: BlockPos) -> Option<BlockStateId> {
+            block_at(&mut self.app, self.dimension, pos)
+        }
+
+        fn observed(&self) -> &Observed {
+            self.app.world().resource::<Observed>()
+        }
+
+        fn reset_observed(&mut self) {
+            *self.app.world_mut().resource_mut::<Observed>() = Observed::default();
+        }
+
+        fn diggers(&self) -> &Diggers {
+            self.app.world().resource::<Diggers>()
+        }
+
+        fn break_session(&self) -> BreakSession {
+            *self
+                .app
+                .world()
+                .get::<BreakSession>(self.player)
+                .expect("the player keeps its break session")
+        }
+    }
+
+    fn a_protected_start_writes_nothing(scene: &mut ProtectedScene) {
+        let (pos, slow_pos) = (scene.pos, scene.slow_pos);
+        scene.protect(pos);
+        scene.protect(slow_pos);
+        scene.requests(&[(pos, 0), (slow_pos, 1)]);
+
+        let observed = scene.observed();
+        assert!(
+            observed.broken.is_empty(),
+            "a protected block writes no BlockBroken"
+        );
+        assert!(
+            !observed.writes.iter().any(|(at, _)| *at == pos),
+            "a protected block is not written"
+        );
+        assert!(
+            !observed.destructions.contains(&slow_pos),
+            "a protected slow block sends no destruction"
+        );
         assert_eq!(
-            block_at(&mut app, dimension, pos),
-            Some(block_state),
+            scene.block_at(pos),
+            Some(scene.block_state),
             "the protected block stays"
         );
         assert_eq!(
-            block_at(&mut app, dimension, slow_pos),
-            Some(slow_state),
+            scene.block_at(slow_pos),
+            Some(scene.slow_state),
             "the protected slow block stays"
         );
         assert!(
-            app.world().resource::<Diggers>().0.is_empty(),
+            scene.diggers().0.is_empty(),
             "a protected slow block starts no dig"
         );
+    }
 
-        *app.world_mut().resource_mut::<Observed>() = Observed::default();
-        app.world_mut()
-            .resource_mut::<ProtectedBlocks>()
-            .remove(pos);
-        app.world_mut().write_message(request(pos, 2));
-        app.update();
+    fn an_unprotected_block_breaks_to_air(scene: &mut ProtectedScene) {
+        let pos = scene.pos;
+        scene.reset_observed();
+        scene.unprotect(pos);
+        scene.requests(&[(pos, 2)]);
 
         let write = {
-            let observed = app.world().resource::<Observed>();
+            let observed = scene.observed();
             assert_eq!(observed.broken.len(), 1, "the block writes one BlockBroken");
             assert_eq!(
                 observed.broken[0].at, pos,
@@ -834,8 +905,8 @@ mod tests {
                 .expect("the break writes the block as air")
         };
         apply_request(
-            &mut app,
-            dimension,
+            &mut scene.app,
+            scene.dimension,
             CellBlockWrite {
                 pos: write.0,
                 new_state: write.1,
@@ -844,39 +915,37 @@ mod tests {
             },
         );
         assert_eq!(
-            block_at(&mut app, dimension, pos),
+            scene.block_at(pos),
             Some(BlockStateId::AIR),
             "the unprotected block is broken"
         );
+    }
 
-        *app.world_mut().resource_mut::<Observed>() = Observed::default();
-        app.world_mut()
-            .resource_mut::<ProtectedBlocks>()
-            .remove(slow_pos);
-        app.world_mut().write_message(request(slow_pos, 3));
-        app.update();
+    fn an_unprotected_slow_block_starts_a_dig(scene: &mut ProtectedScene) {
+        let slow_pos = scene.slow_pos;
+        let player = scene.player;
+        scene.reset_observed();
+        scene.unprotect(slow_pos);
+        scene.requests(&[(slow_pos, 3)]);
 
         assert!(
-            app.world().resource::<Diggers>().0.contains(&player),
+            scene.diggers().0.contains(&player),
             "an unprotected slow block starts a dig"
         );
-        let started = app
-            .world()
-            .get::<BreakSession>(player)
-            .copied()
-            .expect("the player keeps its break session");
+        let started = scene.break_session();
         assert!(
             started.dig.is_some(),
             "the dig is active after an unprotected start"
         );
+    }
 
-        *app.world_mut().resource_mut::<Observed>() = Observed::default();
-        app.world_mut()
-            .resource_mut::<ProtectedBlocks>()
-            .insert(slow_pos);
-        app.update();
+    fn a_dig_that_becomes_protected_stops(scene: &mut ProtectedScene) {
+        let slow_pos = scene.slow_pos;
+        scene.reset_observed();
+        scene.protect(slow_pos);
+        scene.tick();
 
-        let observed = app.world().resource::<Observed>();
+        let observed = scene.observed();
         assert!(
             observed.broken.is_empty(),
             "a dig that becomes protected writes no BlockBroken"
@@ -885,18 +954,23 @@ mod tests {
             !observed.writes.iter().any(|(at, _)| *at == slow_pos),
             "a dig that becomes protected writes no block"
         );
-        let ended = app
-            .world()
-            .get::<BreakSession>(player)
-            .copied()
-            .expect("the player keeps its break session");
+        let ended = scene.break_session();
         assert!(
             ended.is_idle(),
             "a dig that becomes protected makes no further progress"
         );
         assert!(
-            app.world().resource::<Diggers>().0.is_empty(),
+            scene.diggers().0.is_empty(),
             "a dig that becomes protected leaves the diggers"
         );
+    }
+
+    #[test]
+    fn a_protected_block_is_not_broken_until_the_protection_is_removed() {
+        let mut scene = ProtectedScene::new();
+        a_protected_start_writes_nothing(&mut scene);
+        an_unprotected_block_breaks_to_air(&mut scene);
+        an_unprotected_slow_block_starts_a_dig(&mut scene);
+        a_dig_that_becomes_protected_stops(&mut scene);
     }
 }

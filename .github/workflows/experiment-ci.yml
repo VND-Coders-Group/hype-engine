@@ -48,3 +48,18 @@ jobs:
 
       - name: test the changed crates
         run: scripts/hooks/run-checks test
+
+  clippy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: check out the pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          filter: blob:none
+
+      - uses: ./.github/actions/rust
+
+      - name: run clippy
+        run: scripts/hooks/run-checks clippy
