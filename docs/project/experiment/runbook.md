@@ -122,14 +122,18 @@ scripts/experiment/stop.sh
 ~~~
 
 The supervisor finishes the current step, writes the final audit and the final release, and
-exits. A hard stop:
+exits. \`systemctl stop\` and \`systemctl restart\` do the same: the supervisor reads SIGTERM as
+the end of the run, not as a pause. To pause it without ending the run, kill the cgroup and
+start it again:
 
 ~~~sh
-sudo systemctl stop hype-autopilot
+sudo systemctl kill -s SIGKILL --kill-whom=all hype-autopilot
+sudo systemctl start hype-autopilot
 ~~~
 
-The state survives a hard stop. On the next start the supervisor reconciles the worktrees,
-the branches and the open pull requests before it dispatches new work.
+The state survives both. On the next start the supervisor reconciles the worktrees, the
+branches and the open pull requests before it dispatches new work; a job that did not
+survive the kill is cleared and retried.
 
 ## Recover
 
@@ -144,6 +148,15 @@ The supervisor starts with a reconciliation pass:
 
 If the supervisor cannot reconcile an item after three attempts, it adds the blocked label
 and writes the reason in the dashboard. The next planning shift decides what to do.
+
+## Disk
+
+The build cache is the largest thing on the machine. \`target/debug/build\` grows with every
+feature set that the workers and the lint build, and it reached 25 GB once and filled the
+disk. \`hype-disk-guard.timer\` runs every ten minutes: below 8 GB free, and with no cargo or
+rustc running, it deletes \`target/debug/incremental\` and the oldest \`target/debug/build\`
+entries until 16 GB are free. It logs to \`journalctl -t hype-disk-guard\`. The dependencies
+in \`target/debug/deps\` stay, so a rebuilt crate is slow, not lost.
 
 ## Labels
 
