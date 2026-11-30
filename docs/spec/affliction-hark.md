@@ -50,13 +50,14 @@ The season gives the name that the player sees. The player knows the creature as
 - **Loudness**: the integer that a noise source states. It is at least 1.
 - **Noise**: a game event with the key of a noise source.
 - **Noise position**: the block position of a noise.
+- **Noise distance**: the distance from the centre of a noise position to the feet point of the
+  Hark.
 - **Hark**: a living entity in the wilds dimension with the entity type of the bestiary entry.
   The player knows it as the Hark.
 - **Heard noise**: a noise that a Hark hears (AFH-007).
 - **Noise candidate**: a heard noise that a Hark keeps (AFH-008).
 - **Noise target**: the noise candidate with the greatest loudness (AFH-008).
-- **Reaches a noise**: the feet distance from a Hark to the centre of the noise position is at most
-  2 blocks.
+- **Reaches a noise**: the noise distance from a Hark to the noise position is at most 2 blocks.
 - **Spawn data**: the part of the bestiary entry that states one spawn site and the living cap.
 - **Spawn site**: the biome key that the spawn data states.
 - **Living cap**: the number that the spawn data states. It is at least 1.
@@ -175,7 +176,8 @@ and the vanilla client already shows the name of an entity as a text.
   not heard (AFH-007).
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the noise sources of the pack
-state the actions that the Hark hears. A rule that states a game event duplicates the pack.
+state the actions that the Hark hears. A rule that states a game event other than the required
+step source duplicates the pack.
 
 ### AFH-006: A player who crouches is not heard
 
@@ -196,12 +198,12 @@ way to make a noise that the Hark hears.
 ### AFH-007: The Hark hears a noise within the hearing range
 
 - **Observer:** the player.
-- **Behavior:** a Hark hears a noise when the feet distance from the Hark to the centre of the
-  noise position is at most the hearing range of the bestiary entry. A block does not stop a
-  noise. A Hark hears a noise only in its dimension.
-- **Edge cases:** a noise at a distance equal to the hearing range is heard. A noise at a greater
-  distance is not heard. A wall between the Hark and the noise does not stop the noise. A noise in
-  another dimension is not heard.
+- **Behavior:** a Hark hears a noise when the noise distance from the Hark to the noise position is
+  at most the hearing range of the bestiary entry. A block does not stop a noise. A Hark hears a
+  noise only in its dimension.
+- **Edge cases:** a noise distance equal to the hearing range is heard. A noise distance greater
+  than the hearing range is not heard. A wall between the Hark and the noise does not stop the
+  noise. A noise in another dimension is not heard.
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the Hark hunts by ear and not by
 sight. A wall hides a player from an eye and does not hide the player from an ear. The hearing
@@ -214,9 +216,9 @@ range is content of the pack.
   noise. A Hark that reaches a noise candidate drops that candidate. The noise target of a Hark is
   the noise candidate with the greatest loudness. When two candidates have the same loudness, the
   noise target is the one that the Hark heard most recently. When two candidates have the same
-  loudness and the same time, the noise target is the nearer one. A Hark with a noise target
-  follows a path to the noise position (`pathfinding.md`). A Hark without a noise target stands
-  still.
+  loudness and the same time, the noise target is the one with the smaller noise distance. A Hark
+  with a noise target follows a path to the noise position (`pathfinding.md`). A Hark without a
+  noise target stands still.
 - **Edge cases:** a Hark that a wall or a fall stops stands at the nearest position that it can
   reach. A Hark that arrives at the position of its noise target stops. A Hark that drops its
   noise target walks toward the next noise target.
@@ -285,10 +287,10 @@ name tag.
 
 - **Observer:** the data pack.
 - **Behavior:** no rule of this document states the value of the entity type, the creature name,
-  the hearing range, a loudness, a game event key, the spawn site or the living cap. The data
-  pack states them. A rule of this document names a role of the data, and it states no value of
-  that role. A change of the data changes each Hark that spawns after a reload, and the hearing
-  range and the noise sources of every Hark.
+  the hearing range, a loudness, a game event key other than `minecraft:step`, the spawn site or
+  the living cap. The data pack states them. A rule of this document names a role of the data, and
+  it states no value of that role. A change of the data changes each Hark that spawns after a
+  reload, and the hearing range and the noise sources of every Hark.
 - **Edge cases:** a pack that changes the creature name changes the name of each Hark that spawns
   after the reload. A pack that changes a loudness changes the noise that a Hark follows. A pack
   that changes the spawn data changes the spawn site and the living cap.
