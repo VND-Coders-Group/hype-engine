@@ -1,0 +1,15 @@
+[package]
+name = "mcrs_minecraft_survival"
+description = "The survival chapter: the plugin group of the tavern, the home, the wilds, the doors, the trade and the affliction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy_app.workspace = true
