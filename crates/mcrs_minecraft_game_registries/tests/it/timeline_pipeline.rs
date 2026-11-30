@@ -94,8 +94,9 @@ pub fn the_dimension_timelines_tag_round_trips_to_the_string_the_asset_holds(app
         let root = match pack {
             "vanilla" => mcrs_minecraft_fixtures::vanilla_dir().to_owned(),
             pack => std::path::PathBuf::from(format!(
-                "assets/{PACKS_ROOT}/{}/minecraft",
-                pack.trim_start_matches("file/")
+                "assets/{PACKS_ROOT}/{}/{}",
+                pack.trim_start_matches("file/"),
+                rl.namespace()
             )),
         };
         let raw: serde_json::Value = serde_json::from_slice(
@@ -112,5 +113,5 @@ pub fn the_dimension_timelines_tag_round_trips_to_the_string_the_asset_holds(app
         );
         seen += 1;
     }
-    assert_eq!(seen, 5);
+    assert_eq!(seen, 6);
 }

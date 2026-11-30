@@ -292,11 +292,12 @@ fn vanilla_template_pools_are_built_entries_not_files() {
     let pools = set
         .registry::<TemplatePool>()
         .expect("the loader parses template pools");
-    assert_eq!(pools.len(), 245);
+    assert_eq!(pools.len(), 246);
     assert_eq!(
-        from_pack::<TemplatePool>(set, VANILLA_PACK).len(),
+        from_pack::<TemplatePool>(set, VANILLA_PACK).len()
+            + from_pack::<TemplatePool>(set, "file/mcrs").len(),
         pools.len(),
-        "a template pool comes from a pack other than the vanilla one"
+        "a template pool comes from a pack other than the vanilla or the local one"
     );
     assert!(
         mcrs_minecraft_worldgen_builtin::asset("minecraft/worldgen/template_pool/empty.json")
@@ -1761,8 +1762,8 @@ pub fn worldgen_registries_are_parsed_by_the_loader_not_requested_as_assets(app:
         (parsed::<Feature>(set), 262),
         (parsed::<PlacedFeature>(set), 300),
         (parsed::<StructureProcessorList>(set), 40),
-        (parsed::<Structure>(set), 52),
-        (parsed::<StructureSet>(set), 21),
+        (parsed::<Structure>(set), 53),
+        (parsed::<StructureSet>(set), 22),
     ];
     for ((registry, names), expected) in counts {
         assert_eq!(names.len(), expected, "{registry}");
