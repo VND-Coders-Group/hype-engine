@@ -50,8 +50,8 @@ an item key of the contents.
 
 The labels are those of `registry.md`, section 0.3. Each rule states its kind and its confidence.
 Every rule of this document has the label `design`, because the chapter makes a choice of its own
-content and its own rules. Each rule states its observer. The observer is the player, the vanilla
-client or the data pack.
+content and its own rules. Each rule states its observer. The observer is the player, the server,
+the vanilla client or the data pack.
 
 ### 0.3 ID prefix
 
@@ -74,7 +74,7 @@ door.
 
 ### SLP-001: The data pack states the contents table
 
-- **Observer:** the data pack.
+- **Observer:** the server and the data pack.
 - **Behavior:** the pack stack states the counter data (`trade-counter.md`, TRD-001). This
   document adds one part to the counter data: the key of the contents table. The key is a key of
   the registry `minecraft:loot_table`. The contents table states its pools, its entries, its
@@ -120,10 +120,10 @@ home.
   stack adds no item and does not stop the fit. The server divides a stack of the contents before
   the fit (`loot.md`, LOOT-OUT-001).
 - **Edge cases:** the contents fit when each slot that they need is a slot that the insert rule
-  selects. The contents fit when the armour slots and the off-hand slot hold a stack. The contents
-  do not fit when the player inventory holds no slot for a stack of the contents, also when the
-  stack of the used sealed satchel item holds one item. A player who holds no sealed satchel item
-  makes no open (SLP-008).
+  selects. The contents fit also when an armour slot or the off-hand slot holds a stack. The
+  contents do not fit when the player inventory holds no slot for a stack of the contents, also
+  when the stack of the used sealed satchel item holds one item. A player who holds no sealed
+  satchel item makes no open (SLP-008).
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the open is one exchange, and the
 fit check keeps the sealed satchel of a player whose inventory is too full.
@@ -149,7 +149,7 @@ satchel and gives nothing.
 
 ### SLP-005: A fitting open evaluates the contents table with the context of the player
 
-- **Observer:** the data pack.
+- **Observer:** the server and the data pack.
 - **Behavior:** a fitting open evaluates the contents table with the key set `chest` (`loot.md`,
   LOOT-CTX-011). The context holds the parameter `origin` at the position of the player and the
   parameter `this_entity` as the player. The luck is the luck of the player (`loot.md`,
@@ -196,10 +196,11 @@ an open must not touch them.
 
 - **Observer:** the player.
 - **Behavior:** a player who holds at least two sealed satchel items and is at the threshold can
-  make a second open after the first open. The second open removes exactly one sealed satchel item
-  and gives the contents of a new evaluation of the contents table (SLP-004). The first open
-  changes no part of the contents table and no part of the home. A player who uses a stack of one
-  sealed satchel item holds no sealed satchel item after the open.
+  make a second open after the first open. A second open that fits removes exactly one sealed
+  satchel item and gives the contents of a new evaluation of the contents table (SLP-004). The
+  first open changes no part of the contents table and no part of the home. A player who uses a
+  stack of one sealed satchel item and makes an open that fits holds no sealed satchel item after
+  the open.
 - **Edge cases:** a player who holds no sealed satchel item makes no open. A second open that does
   not fit removes no item. Each open is one exchange (SLP-004).
 
