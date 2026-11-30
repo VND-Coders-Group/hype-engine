@@ -20,6 +20,9 @@ on the player's side, the chest as the salvage chest, and the wilds as the Rustf
   the world spawn.
 - **Tavern shape**: the layout that the data pack states for the tavern. It has the hearth door
   position, the tavern spawn point and the tavern arrival point.
+- **Start piece**: the piece of a structure where the generation of the structure starts. The start
+  piece of the tavern holds the tavern shape.
+- **Orientation**: the rotation of a start piece around the vertical axis.
 - **Tavern spawn point**: the block position in the tavern where a player who joins the server
   appears, and where a player appears after a death.
 - **Tavern arrival point**: the block position in the tavern where a player appears after a use
@@ -310,6 +313,42 @@ player uses the door.
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the home dimension is a dimension
 of the data pack. The client decodes the dimension that the server sends, so it must accept the
 home dimension.
+
+## 6. The orientation of the tavern start piece
+
+### HRD-019: The data pack states the orientation of the tavern start piece
+
+- **Observer:** the data pack and the player.
+- **Behavior:** the structure file of the tavern states the orientation of the start piece in the
+  field `start_rotation`. The value of the field is one of `none`, `clockwise_90`, `180` and
+  `counterclockwise_90`. The tavern states `none`. The door position, the tavern spawn point and
+  the tavern arrival point of the tavern shape are positions in the frame of the start piece with
+  the orientation `none`. The world block at the door position is the door block of the template of
+  the start piece at the same local position. The world block at the tavern spawn point and the
+  world block at the tavern arrival point are free positions. These results hold for every world
+  seed.
+- **Edge cases:** an absent field gives the start piece the random orientation of the reference
+  (HRD-020).
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the hearth door is the centre of
+the loop, and its position is a position of the tavern shape. A random orientation of the start
+piece moves the door block of the template away from the door position, so the world block at the
+door position is not a door block.
+
+### HRD-020: A structure file without an orientation keeps the random choice
+
+- **Observer:** the data pack.
+- **Behavior:** the field `start_rotation` is optional. A structure file that states no value for
+  the field gives its start piece a random orientation, as the reference does, so no other
+  structure of the pack changes. The load fails with an error that names the file when the value of
+  `start_rotation` is not one of `none`, `clockwise_90`, `180` and `counterclockwise_90`.
+- **Edge cases:** the rule applies to every structure file of the pack. The tavern states `none`
+  (HRD-019), so the start piece of the tavern is not random.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the field is an extension of the
+reference structure file. An absent field must give the reference behaviour, so a structure that
+the chapter does not touch keeps its random orientation. A value outside the four is an error of
+the pack, and a silent fallback hides it.
 
 ## Unresolved
 

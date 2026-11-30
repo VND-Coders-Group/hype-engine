@@ -197,6 +197,15 @@ and of the chapter's specification, not of the code. The chapter code names no b
 dimension by a hardcoded id: the doors, the loot, the trades and the bestiary are data, read through
 typed shapes at load.
 
+The chapter extends the jigsaw structure file of the reference with one optional field,
+`start_rotation`. The values are `none`, `clockwise_90`, `180` and `counterclockwise_90`. An absent
+field keeps the random orientation of the reference, so no structure file of the pack changes unless
+it states the field. The tavern states `none`, because its shape states the hearth door position,
+the tavern spawn point and the tavern arrival point in the unrotated frame of the start piece. A
+random orientation of the start piece moves the door block of the template away from the stated door
+position, and the world block there is not the door. A value outside the four fails the load of the
+pack with the file name. The rules are HRD-019 and HRD-020 of `docs/spec/hearth-door.md`.
+
 The home model, one home dimension with a plot per player or one dimension per player, and the
 dimension that leads the baked list, are questions of the chapter's specifications. Whichever the
 answers, the files live in this pack and the code lives in this crate.
