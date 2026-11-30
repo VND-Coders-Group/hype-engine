@@ -80,6 +80,8 @@ are good. A spec issue uses spec-<domain>.
 Rules for an issue:
 
 - One issue is one branch and one pull request, at most 1000 added lines and one crate group.
+- An implementation issue is about two hours of work. Split a larger change into issues that
+  depend on each other; a worker that runs for six hours blocks the queue.
 - An implementation issue cites a spec path that exists and has no open question. If the
   spec does not exist, create the spec issue instead.
 - A spec issue says: this issue writes the specification.

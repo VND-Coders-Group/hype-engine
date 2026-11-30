@@ -14,7 +14,11 @@ Steps:
 1. Confirm the worktree is clean and HEAD is {{HEAD}}.
 2. Run the local gate:
    - the Check commands of the issue for the touched crates;
-   - scripts/hooks/run-checks lint on Linux, or the matching command in this repository.
+   - cargo run -p xtask -- commit for the comment, parity and formatting checks.
+   The full lint and the tests run in CI on the pull request; do not spend the worker time of
+   this machine on scripts/hooks/run-checks lint. If the hosted run cannot start (a queued
+   run with no runner, or a billing failure), run the full lint locally and say so in the
+   report, because the merge waits for the hosted check.
    Record the exact commands and the actual output.
 3. If a check fails, stop before the push. Write SHIP: blocked and the failing log in the
    report. Do not push a red branch.
