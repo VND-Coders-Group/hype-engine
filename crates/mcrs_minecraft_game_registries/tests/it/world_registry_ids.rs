@@ -9,7 +9,7 @@ use mcrs_minecraft_protocol_game::item::WireLookup;
 use mcrs_minecraft_registries::{CurrentRegistries, FromWire, Resolved};
 use mcrs_minecraft_resource::Id;
 
-use crate::common::{declared_registries, loaded_names};
+use crate::common::{WithFiles, declared_registries, loaded_names};
 
 fn crate_path(relative: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative)
@@ -89,7 +89,11 @@ fn the_loader_keeps_every_recorded_world_registry_id() {
 
 #[test]
 fn a_world_registry_without_files_is_empty() {
-    let names = loaded_names(test_registries(), "minecraft:dimension");
+    let (set, _) = WithFiles::over_assets()
+        .hiding("mcrs/datapacks/mcrs")
+        .load()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let names = loaded_names(&set, "minecraft:dimension");
     assert!(names.is_empty(), "{names:?}");
 }
 

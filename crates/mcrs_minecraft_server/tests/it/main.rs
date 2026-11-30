@@ -74,6 +74,7 @@ mod sprint_attribute;
 mod subapp_lifecycle;
 mod support;
 mod swing;
+mod tavern;
 mod teleport_confirmation;
 mod tick_determinism;
 mod tick_freeze;

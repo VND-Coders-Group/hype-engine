@@ -99,6 +99,7 @@ fn serve() -> AppExit {
     };
     let mut server = MinecraftServerPlugins {
         core: ServerCorePlugin {
+            builtin_assets: mcrs_minecraft_survival::asset,
             compute_threads: settings.compute_threads,
             ..MinecraftServerPlugins::default().core
         },

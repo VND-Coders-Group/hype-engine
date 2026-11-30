@@ -1,0 +1,23 @@
+{
+  "noise": {
+    "min_y": -64,
+    "height": 384
+  },
+  "default_block": "minecraft:air",
+  "default_fluid": "minecraft:water",
+  "noise_router": {
+    "temperature": 0.0,
+    "vegetation": 0.0,
+    "continents": 0.0,
+    "erosion": 0.0,
+    "depth": 0.0,
+    "ridges": 0.0,
+    "chunk_surface_level": 0.0,
+    "final_density": 0.0
+  },
+  "material_rule": "minecraft:overworld",
+  "spawn_target": [],
+  "sea_level": 0,
+  "disable_mob_generation": true,
+  "legacy_random_source": false
+}

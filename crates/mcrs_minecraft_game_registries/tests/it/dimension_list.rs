@@ -6,6 +6,8 @@ use mcrs_minecraft_game_registries::worldgen::world_preset::WorldPreset;
 use mcrs_minecraft_registries::{Registries, Resolver};
 use mcrs_minecraft_resource::ResourceKeyBuf;
 
+use crate::common::WithFiles;
+
 fn key(name: &str) -> ResourceKeyBuf<Dimension> {
     ResourceKeyBuf::from_location(name.parse().unwrap())
 }
@@ -22,6 +24,14 @@ fn normal() -> Dimensions {
         )
         .expect("the normal preset is loaded");
     presets.get(id).unwrap().dimensions.clone()
+}
+
+fn without_the_local_pack() -> Registries {
+    WithFiles::over_assets()
+        .hiding("mcrs/datapacks/mcrs")
+        .load()
+        .unwrap_or_else(|error| panic!("{error}"))
+        .0
 }
 
 fn debug_dimension(set: &Registries, dimension_type: &str) -> DimensionEntry {
@@ -45,7 +55,7 @@ fn names(list: &[(ResourceKeyBuf<Dimension>, DimensionEntry)]) -> Vec<&str> {
 
 #[test]
 fn an_empty_dimension_list_from_the_plugin_is_refused() {
-    let text = bake_list(&Dimensions::new(), test_registries()).unwrap_err();
+    let text = bake_list(&Dimensions::new(), &without_the_local_pack()).unwrap_err();
     assert!(text.contains("minecraft:dimension"), "{text}");
 }
 
@@ -53,11 +63,12 @@ fn an_empty_dimension_list_from_the_plugin_is_refused() {
 fn a_dimension_list_without_the_overworld_is_refused() {
     let mut without_overworld = normal();
     without_overworld.remove(&key("minecraft:overworld"));
+    let set = without_the_local_pack();
     for (case, base) in [
         ("without the overworld", without_overworld),
         ("empty", Dimensions::new()),
     ] {
-        let text = bake(&base, test_registries()).unwrap_err();
+        let text = bake(&base, &set).unwrap_err();
         assert!(text.contains("minecraft:dimension"), "{case}: {text}");
         assert!(text.contains("minecraft:overworld"), "{case}: {text}");
     }

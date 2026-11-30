@@ -71,14 +71,14 @@ fn a_dimension_named_unlike_its_type_spawns_with_its_entry_type(app: &mut App) {
     let overworld = host_app::label_of(app, "minecraft:overworld");
 
     let config = config_of(app, overworld);
-    assert_eq!((config.min_y, config.height), (0, 128));
-    assert_eq!(config.section_count, 8);
+    assert_eq!((config.min_y, config.height), (-64, 384));
+    assert_eq!(config.section_count, 24);
 
     let login = host_app::join(app, overworld, Vec::new().into());
     assert_eq!(
         login.player_spawn_info.dimension_type_id.number(),
-        support::dimension_type("minecraft:beta").number(),
-        "the login names the beta type, not the type that shares the dimension's name"
+        support::dimension_type("mcrs:tavern").number(),
+        "the login names the tavern type that the pack places on the overworld"
     );
 }
 
@@ -129,10 +129,10 @@ fn every_join_into_a_dimension_sends_the_type_of_its_entry(app: &mut App) {
     assert_eq!(
         numbers,
         [
-            support::dimension_type("minecraft:beta").number(),
+            support::dimension_type("mcrs:tavern").number(),
             support::dimension_type("minecraft:the_nether").number(),
             support::dimension_type("minecraft:the_end").number(),
-            support::dimension_type("minecraft:beta").number(),
+            support::dimension_type("mcrs:tavern").number(),
         ]
     );
 }

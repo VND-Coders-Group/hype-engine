@@ -99,13 +99,17 @@ fn no_simulation_schedule_has_an_unordered_conflicting_pair() {
 
     crate::support::update_until_playing(&mut app);
     drain_dim_spawn_queue(&mut app);
-    let dimension = app
-        .world_mut()
-        .query_filtered::<bevy_ecs::entity::Entity, bevy_ecs::query::With<DimSubAppHandle>>()
-        .single(app.world())
-        .expect("one dimension is spawned");
-    let dimension_world = crate::host_app::world(&mut app, dimension);
-    reports.extend(ambiguous_schedules("dimension", dimension_world));
+    let dimensions: Vec<bevy_ecs::entity::Entity> = {
+        let mut query = app
+            .world_mut()
+            .query_filtered::<bevy_ecs::entity::Entity, bevy_ecs::query::With<DimSubAppHandle>>();
+        query.iter(app.world()).collect()
+    };
+    assert!(!dimensions.is_empty(), "a dimension is spawned");
+    for dimension in dimensions {
+        let dimension_world = crate::host_app::world(&mut app, dimension);
+        reports.extend(ambiguous_schedules("dimension", dimension_world));
+    }
 
     assert!(reports.is_empty(), "{}", reports.join("\n"));
 }

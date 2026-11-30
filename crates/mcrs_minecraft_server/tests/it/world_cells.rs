@@ -61,7 +61,7 @@ use crate::world_server::{
 
 const TICKS: usize = 90;
 const SHORT_TICKS: usize = 60;
-const SECTIONS: usize = 8;
+const SECTIONS: usize = 24;
 const COLD_TICKS: usize = 100;
 const COLD_LIGHT_TICKS: usize = 220;
 

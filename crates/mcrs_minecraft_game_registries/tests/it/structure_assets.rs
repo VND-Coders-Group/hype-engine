@@ -18,13 +18,13 @@ pub fn the_structure_registries_land_before_playing(app: &App) {
         set.registry::<StructureSet>()
             .expect("the structure sets are parsed by the loader")
             .len(),
-        21
+        22
     );
     assert_eq!(
         set.registry::<Structure>()
             .expect("the structures are parsed by the loader")
             .len(),
-        52
+        53
     );
     assert_eq!(
         set.registry::<StructureProcessorList>()
@@ -35,7 +35,7 @@ pub fn the_structure_registries_land_before_playing(app: &App) {
     let pools = set
         .registry::<TemplatePool>()
         .expect("the template pools are parsed by the loader");
-    assert_eq!(pools.len(), 245);
+    assert_eq!(pools.len(), 246);
 
     let only_named_beside_a_missing_sibling = world
         .resource::<AssetServer>()

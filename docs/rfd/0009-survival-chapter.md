@@ -212,6 +212,17 @@ The home model, one home dimension with a plot per player or one dimension per p
 dimension that leads the baked list, are questions of the chapter's specifications. Whichever the
 answers, the files live in this pack and the code lives in this crate.
 
+### Addendum: the tavern shape asset
+
+The tavern room template and the shape that states the hearth door position, the tavern spawn point
+and the tavern arrival point are not files of the repository pack. They are builtin assets of
+`mcrs_minecraft_survival`, exposed by `fn asset`, because the shape and the template are read
+together by the tavern validation and a file that one of them lacks fails the load with its name.
+`serve()` sets `ServerCorePlugin.builtin_assets` to that function, which falls back to the worldgen
+builtin asset of the vanilla pack for every other path. The dimension, the dimension type, the
+biome, the noise settings, the structure, the structure set and the template pool stay in the pack.
+This addendum records where the two assets live; it changes no part of the recommendation.
+
 ### The demo commands
 
 The final release demos the loop with three travel commands, each a player command of permission
