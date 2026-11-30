@@ -34,6 +34,10 @@ on the player's side, the chest as the salvage chest, and the wilds as the Rustf
 - **Use of a door**: a use of the block at the door position or of the block above that position.
 - **Home**: the personal place of one player. A home holds one bed, one chest, one wardrobe, the
   home door and the home arrival point. Each player has one home.
+- **Home dimension**: the dimension that holds the plot of each player. The key of the home
+  dimension is `mcrs:home`.
+- **Plot**: the block region of the home dimension that the home of one player occupies. Each
+  player has one plot.
 - **Home door**: the door block of a home that sends a player to the tavern.
 - **Home arrival point**: the block position in a home where a player appears after a use of the
   hearth door.
@@ -50,6 +54,7 @@ on the player's side, the chest as the salvage chest, and the wilds as the Rustf
 - **Free position**: a block position where the block is an air block and the block below it is
   a solid block.
 - **Next to**: a block position that touches another block position on one face.
+- **Render distance**: as `client-fog.md`, section 0.1, defines it.
 - **Normal play**: the play of a player who does not use an operator command.
 
 ### 0.2 Provenance
@@ -65,8 +70,8 @@ pack or a user of the library.
 
 ### 0.4 Scope
 
-In scope: the tavern, the hearth door, the home, the home door, the spawn of a player, the death
-of a player and the client view of a door travel.
+In scope: the tavern, the hearth door, the home, the home dimension, the plot of a player, the
+home door, the spawn of a player, the death of a player and the client view of a door travel.
 
 Out of scope: the contents of the chest and the wardrobe, the upgrade of the home, the Rustfall,
 the dungeon, the NPCs, the Affliction and the store of the server.
@@ -223,12 +228,88 @@ one player or for every player.
 - **Behavior:** a door travel is a change of dimension. The vanilla client receives the packets of
   `dimension-change.md`, DIM-CHG-003, in the order that rule states. The client shows the new
   place and no error.
-- **Edge cases:** the client accepts the dimension of the home of a player after a use of the
-  hearth door. The client accepts the tavern after a use of a home door. The travel keeps the
-  inventory, the health and the game mode of the player (`dimension-change.md`, DIM-CHG-001).
+- **Edge cases:** the client accepts `mcrs:home` after a use of the hearth door. The client
+  accepts the tavern after a use of a home door. The travel keeps the inventory, the health and
+  the game mode of the player (`dimension-change.md`, DIM-CHG-001).
 
 Provenance: `design`. Kind: semantic. Confidence: high. Reason: the tavern and the homes are
 different dimensions. The client must drop the old place and load the new place.
+
+## 5. The home dimensions and the plot of a player
+
+### HRD-013: The data pack states the home dimension
+
+- **Observer:** the data pack.
+- **Behavior:** the data pack states the home dimension. The key of the home dimension is
+  `mcrs:home`. Every world of the chapter has `mcrs:home` among its dimensions.
+- **Edge cases:** the load fails with an error that names `mcrs:home` when the data pack states
+  no dimension with that key. A world that has no `mcrs:home` among its dimensions does not open.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the home is a dimension of the
+data pack, as the tavern is. The dimensions of a world are fixed when the world opens, so the key
+must be present before a player uses the hearth door.
+
+### HRD-014: A home is a plot of the home dimension
+
+- **Observer:** the player.
+- **Behavior:** a home is a plot of the home dimension, `mcrs:home`. The home shape of a plot is
+  placed at the home door position of that plot. A player has one plot. Every use of the hearth
+  door by a player sends that player to the plot of that player.
+- **Edge cases:** two players have two plots. The plot of a player is not the plot of another
+  player.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the home needs a place in the
+world. One plot per player keeps the home personal, and the home shape keeps every plot the same
+home.
+
+### HRD-015: The plot of a player is persistent
+
+- **Observer:** the player.
+- **Behavior:** the plot of a player is persistent state of the server. After a restart, the plot
+  of a player is the same block region. The blocks of a plot are the blocks that the plot held
+  before the restart. A player who uses the hearth door after a restart arrives at the same plot.
+- **Edge cases:** a restart moves no home shape of a plot and changes no block of a plot.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the home remembers what the
+player carries home. A plot that moves after a restart loses the chest, the wardrobe and the level
+of the player.
+
+### HRD-016: A plot is separate and closed
+
+- **Observer:** the player.
+- **Behavior:** two plots do not touch. No block of a plot is next to a block of another plot.
+  The boundary of a plot is made of blocks that normal play cannot break. A player in a plot
+  cannot see another plot and cannot reach another plot.
+- **Edge cases:** no block of another plot is in the render distance of the vanilla client at the
+  home arrival point of a plot. A player cannot break a block of the boundary of a plot.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: a home is private (HRD-009). A
+player who reaches another plot, or who sees it, loses the privacy of that home.
+
+### HRD-017: The home shape is there before the player
+
+- **Observer:** the player.
+- **Behavior:** before a player arrives at a plot, the home shape of that plot is placed. The home
+  arrival point of the plot is a free position when the player arrives. The tavern arrival point
+  is a free position when the player arrives at the tavern.
+- **Edge cases:** a player who arrives at a plot finds the bed, the chest, the wardrobe and the
+  home door of the home shape at their positions.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: a player who arrives at an empty
+plot falls, and a player who arrives at an occupied block is stuck. The home must exist before the
+player uses the door.
+
+### HRD-018: The client accepts the home dimension
+
+- **Observer:** the vanilla client.
+- **Behavior:** a door travel (HRD-012) is a travel from the tavern to `mcrs:home`, or a travel
+  from `mcrs:home` to the tavern. The vanilla client accepts `mcrs:home`.
+- **Edge cases:** the client shows the plot of the player after a use of the hearth door, and the
+  tavern after a use of a home door. The client shows no error.
+
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the home dimension is a dimension
+of the data pack. The client decodes the dimension that the server sends, so it must accept the
+home dimension.
 
 ## Unresolved
 
