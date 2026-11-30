@@ -182,3 +182,16 @@ Rounds do not end there; they deepen. Past the Bore's bulkheads the Rustfall kee
 Sunken Rows' buried market, and the Affliction keeps names the lamp has not met yet. None of that is promised
 for this run. What this season leaves is what stays: the lamp on, the door that closes, a home that remembers.
 The rest is the horizon a survivor can see from the platform, and next season's walk toward it.
+
+## The Last Question — is there more tonight?
+
+A survivor asks it at the counter, with the whole night still ahead of them: is there more? Mother Tallow does
+not put her cloth down. Not this run, she says, and means it kindly. There is no Night 13 to wait up for, and
+nobody is asked to sit by the platform gate and watch for one.
+
+What there is, is the Rounds, and they were never a thing you finish: out the gate, a pocket of the old world, a
+fair count, home before the dark. Everything past that is a door the lamp has not reached yet, and it opens next
+season — not tonight, and not because anyone failed to earn it. The bed is made, the chest is yours, the stove is lit.
+
+Ships: nothing new. The lamp, the door and the fair count already stand, and the season has kept every promise it
+made.
