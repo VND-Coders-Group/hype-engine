@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "mcrs:tavern",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:dimension_origin"
+  }
+}

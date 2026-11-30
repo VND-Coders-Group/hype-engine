@@ -7227,6 +7227,7 @@ dependencies = [
  "mcrs_minecraft_resource",
  "mcrs_minecraft_save",
  "mcrs_minecraft_simulation",
+ "mcrs_minecraft_survival",
  "mcrs_minecraft_text",
  "mcrs_minecraft_text_flatten",
  "mcrs_minecraft_vanilla_attributes",
@@ -7326,6 +7327,29 @@ name = "mcrs_minecraft_survival"
 version = "0.5.8"
 dependencies = [
  "bevy_app",
+ "bevy_asset",
+ "bevy_ecs",
+ "bevy_state",
+ "bevy_tasks",
+ "mcrs_minecraft_assets",
+ "mcrs_minecraft_biome",
+ "mcrs_minecraft_biome_file",
+ "mcrs_minecraft_block",
+ "mcrs_minecraft_core",
+ "mcrs_minecraft_dimension_environment",
+ "mcrs_minecraft_engine_registries",
+ "mcrs_minecraft_game_registries",
+ "mcrs_minecraft_nbt",
+ "mcrs_minecraft_registries",
+ "mcrs_minecraft_resource",
+ "mcrs_minecraft_worldgen_builtin",
+ "mcrs_minecraft_worldgen_density",
+ "mcrs_minecraft_worldgen_feature",
+ "mcrs_minecraft_worldgen_structure",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tracing",
 ]
 
 [[package]]
