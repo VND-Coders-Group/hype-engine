@@ -5,48 +5,55 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-The tavern and the home model are in (#12, #20). The minimum path is a dependency chain that
-#15 gates: #15 (the tavern dimension, room, spawn and the unrotated start) sits behind #35 (the
-data-pack start rotation), #35 behind #34 (its specification). #34, #37 and #15 are in flight;
-the runnable ready queue was 0 at the start of this shift. #22, #27, #28, #29, #30 and the new
-#36 wait in dependency order.
+The minimum is one dependency chain and #15 gates it. #15 (the tavern dimension, room, spawn and
+respawn) is active and repairing; #34 and #35 are merged. Every place of the loop waits behind
+#15 in order: #22 (the wilds and the gate), #28 (the home and the door pair), #27 (Relay Nine and
+the chest), #29 (Vetch's counter), #30 (the Hark), #36 (the Tally Slate), #41 (the demo commands)
+and #44 (the acceptance evidence). The supervisor claimed #42 (the smoke script) and #43 (the
+Sealed Satchel specification) within a minute of their creation; both are independent of #15 and
+run in their own areas. Three workers are active (#15, #42, #43), so the runnable ready queue is
+empty and the limit is the worker count, not the issue count.
 
 ## Next issues
 
-- #35 (after #34) the optional start rotation of a jigsaw structure, `docs/spec/hearth-door.md`
-  HRD-019 and HRD-020.
-- #15 (after #35) the tavern pack, the builtin shape, the load test and the spawn flow.
-- #22 (after #15) the Rustfall dimension, the gate and the return; then #27, #28 and #30;
-  #29 after #22 and #27.
-- #36 (after #28 and #29) the Tally Slate and the first two home upgrades.
-- #37 (now) the specification of the demo commands; its implementation follows, then the
-  acceptance evidence issue (scratch start, restart, `acceptance.md`).
+- #15 (active) the tavern pack, the builtin shape, the load test and the spawn flow.
+- #22 (after #15) the Rustfall, the platform gate, the death and the restart.
+- #28 (after #15) the Kept Door, a plot per player and the home door; then #30 (after #22) the
+  Hark; #27 (after #22) Relay Nine; #29 (after #22 and #27) Vetch.
+- #36 (after #28 and #29) the Tally Slate and the first two upgrades.
+- #41 (after #15, #22 and #28) `/tavern`, `/home` and `/wilds`, per `chapter-commands.md`.
+- #42 (in flight) the scratch-start smoke script; #43 (in flight) the specification of the
+  Sealed Satchel opened at the home; its implementation follows after #29.
+- #44 (last) the acceptance evidence, one row per definition-of-done item, from one scratch
+  world that restarts.
 
 ## Decisions
 
-- #15 is split: the review's blocker is a worldgen behaviour, so it became #34 (spec) and #35
-  (implementation) and #15 states the value. Its two smaller findings are in its acceptance.
-- Night 11, "The Last Stall", is added to the season: the Sunken Rows past the Bore's last
-  bulkhead, its vault safes and the trophy wall as the last row of the Tally Slate. A horizon
-  chapter, no new technical scope.
-- The live request "Windows and Linux server binaries in every release" stays covered by #10,
-  merged in #14; no new issue.
-- #36 stores the level in the player-file component of ADR 0003 (`mcrs:survival_home_level`),
-  pays the cost with the counted good of #29 out of the inventory stacks, and writes no copper
-  balance key.
-- The demo commands are specified before they are coded, because no file under `docs/spec/`
-  states them; RFD 9 keeps the design note.
+- Live requests: the only real request, "Windows and Linux server binaries in every release", is
+  covered by #10 and merged in #14. No new issue this shift.
+- Season: the showrunner added Night 12, "What the Walls Say": three threshold signs, as text
+  carried by the tavern shape and Relay Nine. Horizon only; it adds no field, shape, item or
+  packet, and it is not scheduled this run.
+- #41 implements an existing specification (#39 merged); no code before a spec.
+- #42 exists because the definition of done names a smoke test and the repository has no smoke
+  script; the audit prompt also looks for one.
+- #43 exists because `trade-counter.md` TRD-008 defers the satchel open to a later specification;
+  without it #29 ships an item the season promises will open and that opens nothing.
+- #44 replaces the placeholder lobby and match rows of `acceptance.md` with the chapter's rows
+  and writes only observed results.
 
 ## Risks
 
-- #34 -> #35 -> #15 gates the whole minimum; #15 was dispatched with the pre-shift brief, so its
-  review may report the rotation finding again until #35 is merged.
-- #36 and #29 are large; they carry `large-change` and `multi-crate` and split before the pull
-  request if code and data pass 1000 added lines.
-- The dimension list of a saved world freezes at #22's preset; the final acceptance starts from
-  scratch after every dimension is in it.
-- The deadline is 2026-12-06T13:20:09Z and one worker runs at a time on most steps.
+- The chain is serial with one worker: #15 -> (#22, #28) -> #27 -> #29 -> #36, and #41 waits for
+  three places. A step longer than two hours or a split on review moves the minimum closer to the
+  deadline of 2026-12-06T13:20:09Z.
+- #36 and #29 are large and may split before the pull request; #15's template and pack are the
+  same risk.
+- The dimension list of a saved world freezes at #22's preset; the final acceptance and #44 start
+  from scratch after the home dimension is in it.
+- The room change of #36 is data; a level row that rewrites the chest empties the home. Its load
+  test rejects the overlap.
 
 ## Blocked
 
-- None. #15 left the blocked queue this shift with a narrower body and a new dependency.
+- None.

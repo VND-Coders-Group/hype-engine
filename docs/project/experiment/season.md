@@ -160,9 +160,25 @@ stops being cargo.
 Ships: the Sunken Rows past the Bore's last bulkhead, its stalls and unopened vault safes, and the
 Tally Slate's last row, the trophy wall.
 
-## After Night 11 — the horizon
+### Night 12 — What the Walls Say
 
-The Rounds do not end at Night 10; they deepen. Past the Bore's bulkheads the Rustfall keeps its last named pocket,
-the Sunken Rows' buried market, and the Affliction keeps names the lamp has not met yet. None of that is promised for
-this run. What this season leaves is what stays: the lamp on, the door that closes, a home that remembers. The rest
-is the horizon a survivor can see from the platform, and next season's walk toward it.
+Tonight there is nothing new outside, and nobody pretends otherwise. Mother Tallow sets a pot of lampblack and a
+brush on the counter, and the room writes down what it learned the hard way, in the three places a survivor passes
+on the way out: the platform gate, Vetch's counter, and the wall beside the Kept Door. "Loud dies. Quiet goes
+home." "Counted fair." "The lamp stays on." Read all three and you know the whole Rounds before you have spent a
+night in the grey.
+
+Behind the Kept Door nothing changes, and nothing has to: the bed, the chest, the room that remembers what you
+carried home. That is the season, said plainly — a door that closes, a count that is fair, a lamp that stays on —
+and the tavern has stopped keeping it to itself.
+
+Ships: the three threshold signs of the season — the gate rule at the platform door, Vetch's count in the
+switch room and the words beside the Kept Door — as text carried by the tavern shape and Relay Nine.
+
+## After Night 12 — the horizon
+
+The season closed at the door it opened on, with three lines of lampblack a survivor reads on the way out. The
+Rounds do not end there; they deepen. Past the Bore's bulkheads the Rustfall keeps its last named pocket, the
+Sunken Rows' buried market, and the Affliction keeps names the lamp has not met yet. None of that is promised
+for this run. What this season leaves is what stays: the lamp on, the door that closes, a home that remembers.
+The rest is the horizon a survivor can see from the platform, and next season's walk toward it.
