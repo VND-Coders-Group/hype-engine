@@ -30,6 +30,7 @@ use mcrs_minecraft_biome::Biome;
 use mcrs_minecraft_block_predicate::predicate::HeightmapName;
 use mcrs_minecraft_block_predicate::predicate::Offset;
 use mcrs_minecraft_block_predicate::provider::UnitFloat;
+use mcrs_minecraft_core::Rotation;
 use mcrs_minecraft_core::codec::{
     Bounded, NonNegativeInt, PositiveFloat, PositiveInt, is_default, non_empty,
 };
@@ -297,6 +298,8 @@ pub struct JigsawConfig {
     pub start_pool: ResourceLocationBuf,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_jigsaw_name: Option<ResourceLocationBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_rotation: Option<Rotation>,
     pub size: Bounded<0, 20>,
     pub start_height: HeightProvider,
     pub use_expansion_hack: bool,
@@ -521,6 +524,30 @@ mod tests {
             ),
             (0, 0)
         );
+    }
+
+    #[test]
+    fn a_jigsaw_start_rotation_is_optional_and_refuses_an_unknown_value() {
+        let base = r##"{"type":"minecraft:jigsaw","biomes":"#minecraft:is_overworld","spawn_overrides":{},"step":"surface_structures","start_pool":"minecraft:x/start","size":0,"start_height":{"absolute":0},"use_expansion_hack":false,"max_distance_from_center":80"##;
+        for rotation in Rotation::ALL {
+            let mut json = base.to_owned();
+            json.push_str(",\"start_rotation\":");
+            json.push_str(&serde_json::to_string(&rotation).unwrap());
+            json.push('}');
+            let Structure::Jigsaw { jigsaw, .. } = serde_json::from_str(&json).unwrap() else {
+                panic!("not a jigsaw");
+            };
+            assert_eq!(jigsaw.start_rotation, Some(rotation));
+        }
+
+        let json = format!("{base}}}");
+        let Structure::Jigsaw { jigsaw, .. } = serde_json::from_str(&json).unwrap() else {
+            panic!("not a jigsaw");
+        };
+        assert_eq!(jigsaw.start_rotation, None);
+
+        let json = format!("{base},\"start_rotation\":\"sideways\"}}");
+        assert!(serde_json::from_str::<Structure>(&json).is_err());
     }
 }
 

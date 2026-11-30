@@ -204,7 +204,9 @@ it states the field. The tavern states `none`, because its shape states the hear
 the tavern spawn point and the tavern arrival point in the unrotated frame of the start piece. A
 random orientation of the start piece moves the door block of the template away from the stated door
 position, and the world block there is not the door. A value outside the four fails the load of the
-pack with the file name. The rules are HRD-019 and HRD-020 of `docs/spec/hearth-door.md`.
+pack with the file name. The rules are HRD-019 and HRD-020 of `docs/spec/hearth-door.md`. The field
+is live: `JigsawConfig` carries it and `jigsaw_site` reads it, falling back to the random orientation
+only when it is absent.
 
 The home model, one home dimension with a plot per player or one dimension per player, and the
 dimension that leads the baked list, are questions of the chapter's specifications. Whichever the

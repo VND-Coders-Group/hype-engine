@@ -236,7 +236,9 @@ fn jigsaw_site(
         resolve_aliases(frozen, &config.pool_aliases, &mut alias_rng, &mut aliases);
     }
 
-    let rotation = crate::orient::random_rotation(rng);
+    let rotation = config
+        .start_rotation
+        .unwrap_or_else(|| crate::orient::random_rotation(rng));
     let pool = aliases
         .get(&config.start_pool)
         .copied()
@@ -415,7 +417,12 @@ pub fn element_bounds(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::frozen::FrozenPool;
+    use mcrs_minecraft_block_predicate::provider::Holder;
+    use mcrs_minecraft_worldgen_feature::placement::DecorationStep;
     use mcrs_minecraft_worldgen_feature::template::Projection;
+    use mcrs_minecraft_worldgen_feature::template::TemplateManifest;
+    use std::sync::Arc;
 
     #[test]
     fn a_list_element_with_no_elements_has_no_jigsaws() {
@@ -433,6 +440,151 @@ mod tests {
         assert_eq!(
             element_bounds(&frozen, ElementId(0), IVec3::ZERO, Rotation::None),
             None
+        );
+    }
+
+    struct FlatWorld {
+        states: WorldStates,
+    }
+
+    impl SiteWorld for FlatWorld {
+        fn biome_at(&mut self, _: IVec3) -> Option<u16> {
+            Some(0)
+        }
+
+        fn column_admits(&mut self, _: i32, _: i32, _: i32, _: i32, _: &BiomeMask) -> bool {
+            true
+        }
+
+        fn all_biomes_within(&mut self, _: IVec3, _: i32, _: &BiomeMask) -> bool {
+            true
+        }
+
+        fn free_height(&mut self, _: i32, _: i32, _: HeightmapName) -> i32 {
+            64
+        }
+
+        fn base_column(&mut self, _: i32, _: i32) -> BaseColumn<'_> {
+            BaseColumn {
+                min_y: 0,
+                states: &[],
+                air: VoxelId(0),
+            }
+        }
+
+        fn opaque(&self, _: VoxelId, _: HeightmapName) -> bool {
+            false
+        }
+
+        fn states(&self) -> &WorldStates {
+            &self.states
+        }
+
+        fn cold_enough_to_snow(&mut self, _: IVec3, _: i32) -> bool {
+            false
+        }
+    }
+
+    fn config(start_rotation: Option<Rotation>) -> crate::JigsawConfig {
+        let rotation = match start_rotation {
+            Some(rotation) => format!(
+                ",\"start_rotation\":{}",
+                serde_json::to_string(&rotation).unwrap()
+            ),
+            None => String::new(),
+        };
+        let json = format!(
+            r##"{{"type":"minecraft:jigsaw","biomes":"#minecraft:is_overworld","spawn_overrides":{{}},"step":"surface_structures","start_pool":"minecraft:test/start","size":0,"start_height":{{"absolute":0}},"use_expansion_hack":false,"max_distance_from_center":80{rotation}}}"##
+        );
+        let crate::Structure::Jigsaw { jigsaw, .. } = serde_json::from_str(&json).unwrap() else {
+            panic!("the fixture is a jigsaw structure");
+        };
+        jigsaw
+    }
+
+    fn frozen() -> FrozenStructures {
+        let empty = ResourceLocationBuf::read("minecraft:empty").unwrap();
+        FrozenStructures {
+            pools: vec![FrozenPool {
+                id: ResourceLocationBuf::read("minecraft:test/start").unwrap(),
+                fallback: PoolId(0),
+                expanded: vec![ElementId(0)],
+                max_size: 1,
+            }],
+            elements: vec![FrozenElement::Single {
+                template: TemplateId(0),
+                legacy: false,
+                processors: Holder::Reference(empty),
+                projection: Projection::Rigid,
+                liquid_settings: None,
+            }],
+            manifests: vec![Arc::new(TemplateManifest {
+                size: [5, 5, 5],
+                jigsaws: Vec::new(),
+                markers: Vec::new(),
+            })],
+            ..FrozenStructures::default()
+        }
+    }
+
+    fn structure(config: crate::JigsawConfig) -> FrozenStructure {
+        FrozenStructure {
+            id: ResourceLocationBuf::read("minecraft:test").unwrap(),
+            step: DecorationStep::SurfaceStructures,
+            step_index: 0,
+            adaptation: crate::TerrainAdaptation::None,
+            biomes: Default::default(),
+            kind: StructureKind::Jigsaw {
+                start_pool: PoolId(0),
+                config,
+            },
+        }
+    }
+
+    fn centre(start_rotation: Option<Rotation>, seed: i64) -> Option<CentrePiece> {
+        let config = config(start_rotation);
+        let structure = structure(config.clone());
+        let frozen = frozen();
+        let mut world = FlatWorld {
+            states: WorldStates::default(),
+        };
+        let mut rng = LegacyRandom::large_feature(seed, 0, 0);
+        let mut ctx = Context {
+            frozen: &frozen,
+            structure: &structure,
+            chunk: ColumnPos::new(0, 0),
+            seed,
+            height: HeightContext {
+                min_y: 0,
+                depth: 384,
+                sea_level: 63,
+            },
+            accessor_min_y: 0,
+            accessor_height: 384,
+            world: &mut world,
+        };
+        match jigsaw_site(&mut ctx, PoolId(0), &config, &mut rng)?.1 {
+            Stub::Jigsaw { centre, .. } => Some(centre),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_declared_start_rotation_places_the_start_piece_at_that_rotation() {
+        for rotation in Rotation::ALL {
+            for seed in [0, 256, 4096, 6144] {
+                let placed = centre(Some(rotation), seed).unwrap();
+                assert_eq!(placed.rotation, rotation, "seed {seed}");
+            }
+        }
+
+        let rotations: Vec<_> = [0, 256, 4096, 6144]
+            .into_iter()
+            .map(|seed| centre(None, seed).unwrap().rotation)
+            .collect();
+        assert!(
+            rotations.iter().any(|rotation| *rotation != rotations[0]),
+            "the random placement gives one rotation {rotations:?} for every seed"
         );
     }
 }
