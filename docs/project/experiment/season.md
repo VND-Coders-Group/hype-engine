@@ -134,10 +134,22 @@ home and set it down where you mean to stand; the safe ground goes with you, and
 Ships: the White Ward behind the ward key, its one lit intake lamp, and the Pale Custodian, which will not cross
 lamplight.
 
-## After Night 09 — the horizon
+### Night 10 — While Nobody Watches
 
-The Rounds do not end at Night 09; they deepen. Past the lamp's reach and past the White Ward's waterline, the
-Rustfall keeps its further pockets — the Bore's transit tunnel, the Sunken Rows' buried market — and the Affliction
-keeps its quietest name: the Lodger, which moves only when nobody is looking. None of that is promised for this
-run. What this season leaves is what stays: the lamp on, the door that closes, a home that remembers. The rest is
-the horizon a survivor can see from the platform, and next season's walk toward it.
+Past Relay Nine a maintenance stair drops under the dead line into the Bore, the transit tunnel the line was built
+over: tile, handrails, a train that never came, and wall caches of copper and the bright wire Vetch doles out one
+satchel at a time. Vetch walks you as far as the stair and says only, "If it's quiet down there, it isn't empty" —
+and it is the Lodger that keeps it quiet, following you the length of the tunnel and moving only while nobody is
+looking, so the way back is walked backwards and a bulkhead shut behind you stays shut. The Hark hunts what it
+hears; the Lodger hunts what turns away; and the lamp at the top of the stair is the one thing down there that does
+not care which way you are facing.
+
+Ships: the Bore behind the maintenance stair, its wall caches of copper and bright wire, the bulkhead doors that
+close behind the player, and the Lodger, which only moves while nobody is looking.
+
+## After Night 10 — the horizon
+
+The Rounds do not end at Night 10; they deepen. Past the Bore's bulkheads the Rustfall keeps its last named pocket,
+the Sunken Rows' buried market, and the Affliction keeps names the lamp has not met yet. None of that is promised for
+this run. What this season leaves is what stays: the lamp on, the door that closes, a home that remembers. The rest
+is the horizon a survivor can see from the platform, and next season's walk toward it.
