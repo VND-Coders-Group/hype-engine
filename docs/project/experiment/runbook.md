@@ -122,7 +122,7 @@ scripts/experiment/stop.sh
 ~~~
 
 The supervisor finishes the current step, writes the final audit and the final release, and
-exits. \`systemctl stop\` and \`systemctl restart\` do the same: the supervisor reads SIGTERM as
+exits. `systemctl stop` and `systemctl restart` do the same: the supervisor reads SIGTERM as
 the end of the run, not as a pause. To pause it without ending the run, kill the cgroup and
 start it again:
 
@@ -151,12 +151,12 @@ and writes the reason in the dashboard. The next planning shift decides what to 
 
 ## Disk
 
-The build cache is the largest thing on the machine. \`target/debug/build\` grows with every
+The build cache is the largest thing on the machine. `target/debug/build` grows with every
 feature set that the workers and the lint build, and it reached 25 GB once and filled the
-disk. \`hype-disk-guard.timer\` runs every ten minutes: below 8 GB free, and with no cargo or
-rustc running, it deletes \`target/debug/incremental\` and the oldest \`target/debug/build\`
-entries until 16 GB are free. It logs to \`journalctl -t hype-disk-guard\`. The dependencies
-in \`target/debug/deps\` stay, so a rebuilt crate is slow, not lost.
+disk. `hype-disk-guard.timer` runs every ten minutes: below 8 GB free, and with no cargo or
+rustc running, it deletes `target/debug/incremental` and the oldest `target/debug/build`
+entries until 16 GB are free. It logs to `journalctl -t hype-disk-guard`. The dependencies
+in `target/debug/deps` stay, so a rebuilt crate is slow, not lost.
 
 ## Labels
 
