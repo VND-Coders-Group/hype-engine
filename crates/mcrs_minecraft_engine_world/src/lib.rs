@@ -1,6 +1,7 @@
 pub mod aoi;
 pub mod birth_clock;
 pub mod block_drops;
+pub mod block_protection;
 pub mod block_update;
 pub mod entity;
 pub mod entity_births;
