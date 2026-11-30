@@ -49,6 +49,7 @@ git worktree add ../hype-engine-<issue> -b agent/<issue>-<slug> origin/main
 scripts/agent/cargo.ps1 nextest run -p <crate>
 scripts/agent/cargo.ps1 nextest run -p <crate> --profile full
 scripts/agent/check.ps1 lint
+scripts/server-smoke.sh
 ```
 
 Run the workspace suite once before a push:
