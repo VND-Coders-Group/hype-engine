@@ -4,11 +4,11 @@ status: ready
 run: week-1
 base_branch: experiment/week-1
 duration: 7d
-max_workers: 2
-max_ready: 4
+max_workers: 3
+max_ready: 6
 max_cost_usd: 200
 step_timeout: 6h
-plan_interval: 4h
+plan_interval: 2h
 release_interval: 24h
 audit_interval: 24h
 owner: kollakek1
