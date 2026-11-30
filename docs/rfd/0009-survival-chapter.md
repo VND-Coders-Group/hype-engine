@@ -170,7 +170,7 @@ The chapter writes no engine code. It uses the public points that exist today:
 - the demo commands register with `AppCommandsExt::add_command`.
 
 The block-break guard is a public point. A dimension plugin inserts the positions of the hearth door,
-the home door and the wilds gate into the resource `ProtectedBlocks` of
+the home door, the wilds gate and the wilds return door into the resource `ProtectedBlocks` of
 `mcrs_minecraft_engine_world::block_protection`, one per dimension sub-app. A break request at a
 protected position leaves the block, produces no drop and sends no destruction; a position that the
 resource does not hold breaks as before. The chapter still writes no engine code.
