@@ -5,61 +5,67 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-The chapter still has no product code. #12 (the survival crate, the group and the composition)
-was unblocked and is active again: its diff changes manifests and adds a crate, so it carries
-the pre-approved `policy` label. #15 is the first tavern behaviour and waits on #12. #16 (home
-upgrade, HUP) is active; #17 (the Hark, AFH) and #18 (ADR 0003, the application data store) are
-ready. #16 and #17 must stay free of store or data-pack details until they close.
+The first code change is shipping: #12 (the survival crate, the group and the composition) is
+in `exp-ship`. #18 (ADR 0003, the application data store) is active. #15 (the tavern dimension,
+room and spawn) waits on #12. #17 (the Hark specification), #20 (the home model) and #21 (the
+block-break guard) are runnable; #22 (the wilds dimension, gate and return) waits on #15 and
+#21. The ready queue is 3 of 4.
+
+The plan found two gaps this shift. The home model was left by RFD 9 to the specifications,
+which did not choose one; #20 settles it as one `mcrs:home` dimension with a plot per player,
+because a dimension is baked once at startup and the runtime has no per-player dimension. The
+door rules HRD-011 and WLD-007 had no public seam, because `BlockActionRequest` is private and
+no protect or cancel point exists; #21 adds a `ProtectedBlocks` resource per dimension.
 
 ## Next issues
 
-- #12 (active) the survival crate and the chapter plugin group — `docs/spec/hearth-door.md`,
-  `multi-crate`, `policy`.
-- #15 (ready after #12) the tavern dimension, room and spawn — `docs/spec/hearth-door.md`
-  HRD-001, HRD-002 and HRD-004, `multi-crate`, `policy` (the crate manifest gains dependencies).
-- #16 (active) the home-upgrade specification — `docs/spec/home-upgrade.md`.
+- #15 (ready) the tavern dimension, room and spawn — `docs/spec/hearth-door.md` HRD-001,
+  HRD-002 and HRD-004, `multi-crate`, `policy`. Use the `mcrs/` namespace for `mcrs:*` keys
+  and `minecraft/` only for the `minecraft:overworld` override, as the issue comment says.
+- #20 (ready) the home dimension and the plot of a player — `docs/spec/hearth-door.md`.
+- #21 (ready) the block-break guard — `docs/spec/hearth-door.md`, HRD-011.
+- #22 (ready after #15 and #21) the wilds dimension, the platform gate and the way back —
+  `docs/spec/wilds-region.md` WLD-001 through WLD-008 and WLD-013, `multi-crate`, `policy`.
 - #17 (ready) the Hark specification — `docs/spec/affliction-hark.md`.
-- #18 (ready) ADR 0003, the application data store — before any chapter write.
-- After #15: the home and its doors (HRD-005 through HRD-012), then the wilds implementation,
-  the trade counter, the Hark implementation and the persistence evidence. Create those only
-  when their specification is in the tree and the queue is light.
+- After #15, #20 and #21: the home implementation (HRD-005 through HRD-018), then the dungeon
+  (WLD-009 through WLD-014), the trade counter, the Hark implementation and the persistence
+  evidence. Create each only when its spec is in the tree and a ready slot is free.
 
 ## Decisions
 
 - The live request "Windows and Linux server binaries in every release" is covered by #10,
-  merged in #14; it needs no new issue.
-- #12 is retried with the `policy` label, not narrowed or split: the blocker was the manifest
-  and new-crate policy check, and the owner pre-approved the label for this task.
-- The tavern is the `minecraft:overworld` dimension. #15 overrides it in the repository pack
-  with the `mcrs:tavern` dimension type, an empty noise generator, the `mcrs:tavern` jigsaw
-  structure at the origin and the saved world spawn `[0,0,0]`. The room template and the shape
-  JSON are builtin assets of the survival crate, composed into `builtin_assets` in `serve()`;
-  the pack keeps the structure, pool, biome, dimension and tag JSON. #15 adds an addendum to
-  RFD 9.
-- #16 makes the Tally Slate and at least the season's two levels (Shelves, Little Stove) rules
-  with no open question; it does not choose the store and does not hardcode a price.
-- #17 makes the Hark a sound hunter on an existing entity type, with crouch-quiet and distant
-  noise as the learnable weakness, and a typed bestiary and spawn shape.
-- #18 chooses the existing per-player file through `PersistedAppExt` for the home level and
-  copper balance; chest and wardrobe contents stay in the home dimension's block entities.
-- Night 08, "At Your Own Hearth", is added to the season as the horizon only. It is not
-  scheduled before the deadline; Nights 01-07 remain the chapter.
+  merged in #14; no new issue.
+- Night 09, "The Ward Keeps a Lamp", is added to the season as the next horizon chapter: the
+  White Ward behind Night 08's key, one lit intake lamp and the Pale Custodian, which will not
+  cross lamplight. It is not scheduled before the deadline; Nights 01-07 remain the chapter.
+- The home is one `mcrs:home` dimension with one plot per player, not one dimension per
+  player. #20 writes the rules: the plot persists, two plots do not touch, and a boundary that
+  normal play cannot break keeps them private.
+- The doors and the wilds gate are protected by #21, not by a chapter re-place loop. #21 adds
+  an addendum to RFD 9 naming the guard as a public point the chapter uses.
+- The wilds implementation (#22) is created now because `wilds-region.md` is complete and
+  #21 unblocks WLD-007. The home implementation waits for #20's rules; no implementation issue
+  cites a model that is not written yet.
+- #22 owns the `mcrs:rustfall` preset with `minecraft:overworld` and `mcrs:wilds`. The home
+  implementation adds `mcrs:home` to the same preset and depends on #22; the final acceptance
+  world is made after both.
 
 ## Risks
 
-- #12 is the first code change and touches the root manifest, `Cargo.lock` and a new crate; a
-  failed build leaves the server unchanged, and revert is one composition line plus the crate.
-- #15 may grow past 1000 added lines and touches the survival crate, the server test crate,
-  the root application and assets; it carries `multi-crate` and `policy` (the survival manifest
-  gains dependencies). Split it before the pull request if the code and the authored pack
-  exceed the limit; generated data is excluded.
-- The overworld-as-tavern freezes the dimension list of a saved world. The final acceptance
-  starts from scratch; every later dimension must be in the preset before that world is made.
-- A spec that names the store or a price duplicates another owner; #16 and #17 return to the
-  spec author if an implementer finds a gap.
-- #18 must be accepted before the first chapter write, or the home level and copper have no
-  agreed home.
+- #21 touches the break path in two engine crates of one prefix. A guard placed after the dig
+  starts would still drop the block; the test observes the block, `BlockBroken` and the drop.
+  If it cannot pass, the door rule is not silently dropped: the spec returns to the author.
+- #20 must not require a per-player dimension. If it does, the home implementation stops and
+  the issue returns to the author.
+- #15 may exceed 1000 added lines and touches the survival crate, the server test crate, the
+  root application and assets; it carries `multi-crate` and `policy`. Split it before the pull
+  request if the code and the authored pack exceed the limit; generated data is excluded.
+- The overworld-as-tavern and the home and wilds dimensions freeze the dimension list of a
+  saved world. The final acceptance starts from scratch, after every dimension is in the
+  preset.
+- The ready queue has one slot free. A new issue may be created only after a ready issue moves
+  or closes; the next is the home implementation.
 
 ## Blocked
 
-- None. #12 was the only blocked issue and is retried as active.
+- None. #12 was blocked earlier and is retried; it is in `exp-ship` now. No issue is blocked.

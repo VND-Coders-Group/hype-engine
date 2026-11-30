@@ -123,11 +123,21 @@ The satchel Vetch would not open where the dust could hear finally opens — on 
 
 Ships: the Sealed Satchel opened only at the home, its contents as data-pack loot, and a notice in the tavern that names the first door past the lamp.
 
-## After Night 08 — the horizon
+### Night 09 — The Ward Keeps a Lamp
 
-The Rounds do not end at Night 08; they deepen. Past the lamp's reach the Rustfall keeps its further pockets —
-the White Ward's drowned clinic, the Bore's transit tunnel, the Sunken Rows' buried market — and the Affliction
-keeps its quieter names: the Lodger, which moves only when nobody is looking, and the Pale Custodian, which will
-not cross lamplight. None of that is promised for this run. What this season leaves is what stays: the lamp on,
-the door that closes, a home that remembers. The rest is the horizon a survivor can see from the platform, and
-next season's walk toward it.
+The key from your own chest brings you to a door under the waterline of a drowned clinic, and the door was never
+locked: what kept the White Ward shut was the water, the dark, and what waits in it. One lamp still burns in the
+intake hall, lit forty years and never asked to stop. Something tall stands at the edge of that light and will not
+step into it — the Pale Custodian, patient as furniture, waiting for you to leave the warmth. Carry a lamp from
+home and set it down where you mean to stand; the safe ground goes with you, and the thing keeps its distance.
+
+Ships: the White Ward behind the ward key, its one lit intake lamp, and the Pale Custodian, which will not cross
+lamplight.
+
+## After Night 09 — the horizon
+
+The Rounds do not end at Night 09; they deepen. Past the lamp's reach and past the White Ward's waterline, the
+Rustfall keeps its further pockets — the Bore's transit tunnel, the Sunken Rows' buried market — and the Affliction
+keeps its quietest name: the Lodger, which moves only when nobody is looking. None of that is promised for this
+run. What this season leaves is what stays: the lamp on, the door that closes, a home that remembers. The rest is
+the horizon a survivor can see from the platform, and next season's walk toward it.
