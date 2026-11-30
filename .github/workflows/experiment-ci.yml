@@ -1,0 +1,50 @@
+name: experiment checks
+
+on:
+  pull_request:
+    branches: [experiment/week-1]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiment-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CHECKS_BASE_REF: origin/${{ github.base_ref }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: check out the branch and its base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: ./.github/actions/rust
+
+      - name: lint the branch
+        run: scripts/hooks/run-checks lint
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: check out the branch and its base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: ./.github/actions/rust
+        with:
+          test-tools: true
+
+      - name: test the changed crates
+        run: scripts/hooks/run-checks test
