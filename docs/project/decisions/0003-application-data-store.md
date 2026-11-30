@@ -71,10 +71,12 @@ the load until a decision states the conversion.
   restart.
 - A bad value costs the whole player file, not only the chapter fields. That is the existing
   player-file rule and the reason to keep each decode narrow and tested.
-- The prefix is a naming promise, not an enforced namespace. The registry refuses a codec that
-  shares some keys but not all, and `register_persisted` logs that refusal and applies nothing. A
-  key that another consumer already claims is then not this chapter's value: the other codec decodes
-  it, or the load fails.
+- The prefix is a review convention, not a registry guard. The registry refuses a codec that shares
+  some keys but not all, and `register_persisted` logs that refusal and applies nothing. A codec over
+  exactly the same keys replaces the earlier one, so a same-key collision hands the key to the later
+  codec and registers without an error. The claim alone never fails a load: a root key that no codec
+  claims is `PersistedError::UnclaimedFileKey`, and a claimed key fails only if its value does not
+  decode (`PersistedError::Decode`).
 - The player file grows by two root keys. A file without them is still a valid player file.
 - A player file written by a later version with a newer `version` field does not open here. It is
   marked unreadable, not reset.
