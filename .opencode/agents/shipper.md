@@ -55,3 +55,5 @@ Read AGENTS.md, docs/project/agent-guide.md and docs/project/workflow.md.
 - The owner has pre-approved large-change, multi-crate and policy. Add them when the issue
   scope needs them; a new crate or dependency cites its RFD/ADR.
 - Report the pull request number, the head sha, the command and the output.
+
+The local gate is the slowest step. Use the CARGO_TARGET_DIR that the service exports instead of creating a target directory inside the worktree: a fresh one rebuilds the workspace from scratch in about an hour on this machine, and the worktree is deleted after the merge.
