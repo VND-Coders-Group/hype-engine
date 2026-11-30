@@ -5,60 +5,67 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-#15 (the tavern dimension, room and spawn) is still the only gate and still unmerged. Its last
-repair (15:13-16:05Z) exited 1 on the environment, not the diff: two server tests were cancelled
-by the 5m global timeout at 368/370, and an earlier lint run hit a rustup network timeout. It has
-not been retried. #42 (the scratch-start smoke script) is in ship with pull request #50. #46
-merged as #49 and #45 (the Sealed Satchel specification) merged. Before this shift the runnable
-queue was 0: every `exp-ready` issue waited on #15 or on another issue. #51 (the clippy job in
-the experiment workflow) is the one new, gate-independent issue; the supervisor claimed it at
-19:39Z, so #15, #42 and #51 are all active.
+#15 is unblocked and active again. The review at `1b4d41e82` had one stale finding (the
+`large-change` label is on the issue since 2026-11-30T17:31Z) and one real minor one
+(`TavernShape::canonical` is `pub` and only its own module calls it). The repair is that
+visibility, then the second review. It is still the only gate.
+
+#51 is unblocked with a widened scope. The experiment workflow has no clippy job, and the
+base is red: on `origin/experiment/week-1` at `26682b424`, `cargo clippy -p
+mcrs_minecraft_engine --all-targets -- -D warnings` fails on the 187-line protected-block test
+in `block_break.rs`. The issue now scopes the job and that test split, which is what the
+review of `d101de9b8` asked for; the branch already holds both commits.
+
+#52 is new: the tavern hearth door guard (HRD-011, audit finding 2 had no owner). It depends
+on #15 and inserts the door's two positions into `ProtectedBlocks`; it is not in #15's diff.
+
+#47's spec commit `9e4ee05c5` is in worktree `week-1-47`, unpushed and without a pull
+request; it is the last spec-alignment item and waits on #15.
+
+#42 merged as #50; `scripts/server-smoke.sh` is on the base.
 
 ## Next issues
 
-- #15 (active) the tavern pack, the builtin shape, spawn and respawn; retry the repair, review,
-  merge.
-- #51 (active) add the clippy job to the experiment checks workflow; it does not wait on #15.
-- #42 (in ship) pull request #50.
-- #22 (after #15) the Rustfall, the gate and death; #28 (after #15 and #22) the Kept Door; #27
-  (after #22) Relay Nine; #30 (after #22) the Hark.
-- #29 (after #22 and #27) Vetch; #36 (after #28 and #29) the Tally Slate; #41 (after #15, #22 and
-  #28) the demo commands; #47 (after #15) the specification alignment; #44 (last) the acceptance
-  evidence; #48 (after #44) the retrospective.
-- The Sealed Satchel implementation stays unscheduled until #27 lands the container-loot seam.
+- #15 (active) repair, second review, pull request, merge.
+- #51 (ready) continue at `d101de9b8`, review, pull request.
+- #47 (after #15) push the existing commit, review, pull request.
+- #22 (after #15), then #27 and #28; #29 and #30 after #22; #36 after #28 and #29; #52 after
+  #15; #41 any time after #15; #44 last; #48 after #44.
+- The Sealed Satchel open at the home (Night 08) stays unscheduled until #27 lands the
+  container-loot seam; it is the first content cut if the minimum slips.
 
 ## Decisions
 
-- Live requests: the only real request, "Windows and Linux server binaries in every release", is
-  covered by #10/#14 and now observed: `exp-w1-night-01` carries
+- Live requests: the one real request, "Windows and Linux server binaries in every release",
+  is covered by #10/#14 and observed: `exp-w1-night-01` carries
   `mcrs-server-linux-x86_64.tar.gz` and `mcrs-server-windows-x86_64.zip`. No new issue.
-- Created #51: the last audit finding with no owner (clippy is not part of the experiment gate,
-  finding 7). It edits `.github/`, so it carries the pre-approved `policy` label, and it does not
-  compete with the #15 chain.
-- No other new issue: every row of the definition of done has an open issue, and the minimum
-  chain is still serial behind #15.
-- Season: the showrunner again answers NONE. The season closes at Night 12 and says so; a Night 13
-  would repeat Nights 01-07 or promise the White Ward, the Bore and the Sunken Rows, which no
-  branch in this run ships. `season.md` is unchanged.
-- Queue accounting: runnable ready was 0; #51 was the only new runnable issue and the supervisor
-  claimed it at 19:39Z, so it is active, not ready. The other ten `exp-ready` labels are
-  dependency-waiting, not runnable (audit finding 8); the dashboard's label count is not the
-  runnable count.
+- Showrunner: answers NONE again. Season night 12 already closes the season and says there
+  is no Night 13; a new chapter would promise the White Ward, the Bore or the Sunken Rows,
+  which no issue ships. `season.md` is unchanged.
+- #15: no scope change. The `large-change` label is the record for the 1134-line diff and
+  the owner mandate pre-approves it; only the `canonical` visibility changes.
+- #51: widened instead of split, because the clippy job cannot be green without the test
+  split and the work is already on the branch; `multi-crate` added, `policy` already held.
+- #52: separate from #15 so the gate does not grow again; #22, #28 and #36 insert their own
+  positions into the same guard.
+- Queue accounting: 1 runnable ready (#51), 1 active (#15), #52 dependency-blocked on #15.
+  The other `exp-ready` labels are dependency-waiting (audit finding 8); the dashboard's
+  label count is not the runnable count.
 
 ## Risks
 
-- #15 has spent about 24 hours and two repairs; the last repair failed on the environment, not on
-  the diff. Every remaining item loses hours off the 2026-12-06T13:20:09Z deadline while it is
-  unmerged.
-- The server suite takes 260-300s against the 5m global timeout; #15's retry and #44 may fail on
-  the timeout rather than on the code.
-- #28, #29 and #36 are large. #28 owns the tavern hearth-door protection (HRD-011); until it lands
-  the only door of the loop is breakable.
-- The season's Nights 08-12 name places (White Ward, Bore, Sunken Rows) and the satchel open that
-  are not scheduled; the horizon says none is promised, but the lines read as promises.
-- The dimension list freezes at #22's preset; #44 starts from scratch after the home dimension is
-  in it.
+- #15 has held the run for two days. Every hour it is unmerged is an hour off the
+  2026-12-06T13:20:09Z deadline for the eight items behind it.
+- #15 is 1134 lines and needs a third review pass; the repair is one line, but the review
+  latency is the cost.
+- The clippy job #51 adds will run on every experiment pull request; a missed assertion in
+  the test split is caught by `cargo nextest run -p mcrs_minecraft_engine`.
+- The server suite takes 260-300s against the 5m global timeout; #15's retry and #44 may fail
+  on the timeout rather than on the code.
+- The season's Nights 08-12 name places the run does not schedule; the horizon says none is
+  promised, but the lines still read as promises.
 
 ## Blocked
 
-- None. #15 is active and waiting for a retry; the rest are dependency-waiting.
+- None. #15 and #51 were unblocked this shift with a narrower repair, and no issue is left
+  without a decision.
