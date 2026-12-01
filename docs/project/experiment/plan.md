@@ -5,64 +5,57 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-The gate and the tavern are on the base: #15 merged at 23:56Z (#54), the keeper
-specification at 00:09Z (#57) and #47 at 00:15Z (#58). Two workers were in flight when the
-shift opened: #22 (the wilds dimension, the platform gate and the way back, started 23:57Z)
-and #59 (Mother Tallow, repairing since 03:10Z). The one blocked issue was #52, the tavern
-hearth-door guard: it was already implemented, reviewed pass at `2f7336ec0`, and stopped by
-the ship check for touching a manifest. This shift unblocked it, so all three worker slots
-are now busy: #22, #59 and #52.
-
-With no runnable issue behind them, the shift created one specification, #60, that fills the
-first free slot and closes the only place of the season without a spec: Night 12's three
-threshold signs. Five days and nine hours remain (deadline 2026-12-06T13:20:09Z).
+Three workers, all on the gate chain. #22 (the wilds, the platform gate and the way back) was
+repaired to `18fc284d` after a two-finding review and is in its second review; it is at the end
+of its 6-hour step. #52 (the tavern hearth-door guard) is clean at `2f7336ec0`, 219 added
+lines, with a pass review at that head, but the review job at 04:53Z crashed (exit 1, no new
+verdict), so the supervisor will review it again. #59 (Mother Tallow) made no commit because
+its Decision named `minecraft:villager` and the entity type table has no villager row; this
+shift amended it with the row, the manifest policy and the large-change label, so the next
+attempt can proceed. #60 (the three threshold signs spec) is the one runnable ready issue and
+fills the first free slot.
 
 ## Next issues
 
-- #52 ships this shift; then #22, #59.
-- After #22: #27 (Relay Nine), #28 (the home) and #30 (the Hark) become runnable at once and
+- #22 ships after its second review; then #27 (Relay Nine), #28 (the home) and #30 (the Hark)
   fill the three slots.
 - After #27: #29 (Vetch). After #28 and #29: #36 (the Tally Slate). After #27, #28 and #29:
-  #55 (the satchel). After #22 and #28: #41 (the demo commands).
-- After everything of the loop: #44 (acceptance evidence), then #48 (the retrospective).
-- #60 merges its specification; its implementation issue follows after #22, #27 and #60.
+  #55 (the satchel). After #22 and #28: #41 (the demo commands). After the loop: #44 (the
+  evidence), then #48 (the retrospective).
+- #60's implementation issue follows after the spec merges and #22/#27 place the gate and
+  Relay Nine.
+- No new issue this shift: the one live request is covered and observed, and every row of the
+  definition of done already has an owner.
 
 ## Decisions
 
-- Live requests: the one real request, "Windows and Linux server binaries in every
-  release", is covered by #10/#14 and observed on `exp-w1-night-01` (both archives present,
-  41.0 MB and 38.3 MB). No new issue.
-- Showrunner: no new chapter asked. `season.md` writes Nights 01-12 and closes at Night 12
-  with "The Last Question"; a Night 13 would promise a place this run does not ship, while
-  Nights 03-07 are still unmerged. The previous two shifts recorded the same answer.
-- #52 is unblocked rather than split: the block was the manifest rule, not the work. The
-  diff adds `mcrs_minecraft_engine_world` and `mcrs_voxel`, two crates already in the
-  workspace, so the survival plugin can insert the loaded door into `ProtectedBlocks`. The
-  `policy` label is set (pre-approved), the body now names the two manifest lines and cites
-  RFD 9, and the issue is back at exp-ready. No new crate, no external dependency.
-- #60 is created (1 of 6): a spec issue for Night 12's three signs, area `spec-story`. The
-  season names the three lines and three places, no spec covered them, and the runnable
-  queue was empty. The implementation is not scheduled before #22 and #27 place the gate
-  and Relay Nine.
-- Night 12's signs remain the first cut if the minimum needs their slot; #60 costs one
-  specification, not a place.
-- Queue accounting: runnable ready 1 (#60), active 3 (#22, #59, #52), blocked 0. Nine
-  issues carry `exp-ready` and wait on an open dependency; the runnable count is what the
-  cap counts.
+- Live request: "Windows and Linux server binaries in every release" is covered by #10/#14;
+  `exp-w1-night-01` carries `mcrs-server-linux-x86_64.tar.gz` (41,026,625 B) and
+  `mcrs-server-windows-x86_64.zip` (38,280,505 B). No new issue.
+- Season: `season.md` is complete and closes at Night 12 with "The Last Question", which says
+  there is no Night 13. No new chapter and no showrunner call: a Night 13 would name a place
+  this run does not ship while Nights 03-07 are still unmerged.
+- #59: Scope now names `crates/mcrs_minecraft_entity/src/entity_type_data.rs` (the villager
+  const, the `of` arm and the `ALL` entry), the Decision states the row, and the Check adds
+  `cargo nextest run -p mcrs_minecraft_entity`. `policy` (manifest) and `large-change` added,
+  both pre-approved. This is the repair report's option 1.
+- Queue: runnable ready 1 (#60), active 3 (#22, #52, #59), blocked 0. Ten open issues carry
+  `exp-ready`; nine wait on an open dependency, so the runnable count is what the cap counts.
 
 ## Risks
 
-- #22 has run 3.9 hours of its 6-hour step. If it times out, #27, #28 and #30 stay blocked
-  and the chain of #29, #36, #55 and #41 slips; the wilds are the whole gate.
-- #59 touches the survival crate and the engine damage crate; if its diff adds a dependency
-  it meets the same manifest rule #52 met, and it does not carry `policy` today.
-- #22 and #28 both change the world preset, and the save freezes the dimension list; the
-  acceptance run must start from an empty directory after both merge, or the home dimension
-  is missing from that save.
-- #29 and #36 are large issues on one chain (#27 -> #29 -> #36 -> #55); a review cycle of
-  two rounds on each is the main way the week runs out.
-- A step longer than 6 hours is stopped and counted as a failure.
+- #22 is at ~6 hours of its step; a timeout keeps #27, #28 and #30 blocked and slips the whole
+  chain.
+- #52's review crashed once; a second crash blocks a clean, reviewed diff.
+- #59 has used two attempts and two repairs; if the entity row is not accepted the issue
+  blocks and the tavern has no keeper.
+- #29 must not add a second immunity: #59 adds `Invulnerable` and says the mannequin reuses
+  it, but #29 does not depend on #59.
+- #22 and #28 both change the world preset; the acceptance run must start from an empty
+  directory after both merge or the home dimension is missing from that save.
+- #29 and #36 are large issues on one chain (#27 -> #29 -> #36 -> #55); two review rounds on
+  each is the main way the week runs out.
 
 ## Blocked
 
-- None. No issue carries `exp-blocked`. #52 was the only block and was retried at 03:50Z.
+- None. No issue carries `exp-blocked`.
