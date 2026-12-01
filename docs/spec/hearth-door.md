@@ -18,10 +18,13 @@ on the player's side, the chest as the salvage chest, and the wilds as the Rustf
 
 - **Tavern**: the shared dimension of the server. It holds the tavern shape, the hearth door and
   the world spawn.
-- **Tavern shape**: the layout that the data pack states for the tavern. It has the hearth door
-  position, the tavern spawn point and the tavern arrival point.
+- **Tavern shape**: the layout of the tavern. The tavern shape is a builtin asset of the server,
+  composed at startup. It has the hearth door position, the tavern spawn point and the tavern
+  arrival point.
 - **Start piece**: the piece of a structure where the generation of the structure starts. The start
   piece of the tavern holds the tavern shape.
+- **Room template**: the template of the start piece of the tavern. It states the blocks of the
+  tavern room. The room template is a builtin asset of the server, composed at startup.
 - **Orientation**: the rotation of a start piece around the vertical axis.
 - **Tavern spawn point**: the block position in the tavern where a player who joins the server
   appears, and where a player appears after a death.
@@ -116,11 +119,12 @@ behaviour.
 
 ## 2. The hearth door
 
-### HRD-004: The data pack states the tavern
+### HRD-004: The data pack states the tavern dimension and the server composes the tavern shape
 
-- **Observer:** the data pack.
-- **Behavior:** the data pack states the dimension of the tavern and the tavern shape. The tavern
-  shape has these block positions:
+- **Observer:** the data pack and a user of the library.
+- **Behavior:** the data pack states the dimension type, the dimension, the structure, the structure
+  set, the template pool and the biome of the tavern. The tavern shape and the room template are
+  builtin assets of the server, composed at startup. The tavern shape has these block positions:
   - the hearth door position;
   - the tavern spawn point;
   - the tavern arrival point.
@@ -132,8 +136,11 @@ behaviour.
 - **Edge cases:** the load fails with an error when the tavern shape does not satisfy these
   conditions. The error names the position that fails.
 
-Provenance: `design`. Kind: semantic. Confidence: high. Reason: the tavern is content of the
-data pack. A fixed block id binds the chapter to one door type.
+Provenance: `design`. Kind: semantic. Confidence: high. Reason: the dimension and the structure of
+the tavern are content of the data pack, so a data pack changes the tavern without a code change.
+The tavern shape and the room template are builtin assets of the server, because the load reads
+them together. The load fails when one of them is absent. A fixed block id binds the chapter to
+one door type.
 
 ### HRD-005: The data pack states the home shape
 

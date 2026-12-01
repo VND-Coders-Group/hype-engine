@@ -45,8 +45,8 @@ rule of this document states the role of the reply, not its letters.
   point of the wilds route.
 - **Destination dimension**: the dimension that holds the destination of a chapter command: the
   tavern, the home dimension `mcrs:home` or the wilds.
-- **Destination shape**: the data-pack shape that states the destination: the tavern shape, the
-  home shape of the plot of the player or the wilds route.
+- **Destination shape**: the shape that states the destination: the tavern shape, the home shape
+  of the plot of the player or the wilds route.
 - **Success line**: the one line that a chapter command sends to a player after a travel.
 - **Error line**: the one line that a chapter command sends to a player when it does not travel
   the player.
