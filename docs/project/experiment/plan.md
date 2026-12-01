@@ -5,27 +5,27 @@ history. The history is in the dashboard issue, the pull requests and the releas
 
 ## Focus
 
-The gate is open. #15 merged at 2026-11-30T23:56Z (#54), the keeper specification merged
-00:09Z (#57) and #47 at 00:15Z (#58); no pull request is open. Two workers were in flight
-when the shift opened: #22 (the wilds dimension, the platform gate and the way back, started
-23:57Z) and #52 (the tavern hearth door guard, started 00:09Z). Both close the last holes of
-the minimum: #22 unblocks #27, #28 and #30, #52 makes HRD-011 true for the only door of the
-loop.
+The gate and the tavern are on the base: #15 merged at 23:56Z (#54), the keeper
+specification at 00:09Z (#57) and #47 at 00:15Z (#58). Two workers were in flight when the
+shift opened: #22 (the wilds dimension, the platform gate and the way back, started 23:57Z)
+and #59 (Mother Tallow, repairing since 03:10Z). The one blocked issue was #52, the tavern
+hearth-door guard: it was already implemented, reviewed pass at `2f7336ec0`, and stopped by
+the ship check for touching a manifest. This shift unblocked it, so all three worker slots
+are now busy: #22, #59 and #52.
 
-The runnable queue was empty for the whole shift, so this shift created exactly one issue
-that can use the third worker slot without touching the minimum path: #59, Mother Tallow at
-the tavern counter. Five and a half days remain (deadline 2026-12-06T13:20:09Z).
+With no runnable issue behind them, the shift created one specification, #60, that fills the
+first free slot and closes the only place of the season without a spec: Night 12's three
+threshold signs. Five days and nine hours remain (deadline 2026-12-06T13:20:09Z).
 
 ## Next issues
 
-- #22 and #52 in flight; both should merge next.
-- After #22: #27 (Relay Nine), #28 (the home) and #30 (the Hark) become runnable and fill
-  the three slots; they are the widest and the longest chain.
-- Then #29 after #27; #36 after #28 and #29; #41 after #15, #22 and #28; #55 after #27,
-  #28 and #29.
-- #59 (keeper) was claimed at 01:42Z and runs off the minimum path; it is the first cut if
-  a minimum issue needs the slot.
-- #44 (acceptance evidence) after #15, #22, #27, #28, #29, #30, #36 and #42; #48 after #44.
+- #52 ships this shift; then #22, #59.
+- After #22: #27 (Relay Nine), #28 (the home) and #30 (the Hark) become runnable at once and
+  fill the three slots.
+- After #27: #29 (Vetch). After #28 and #29: #36 (the Tally Slate). After #27, #28 and #29:
+  #55 (the satchel). After #22 and #28: #41 (the demo commands).
+- After everything of the loop: #44 (acceptance evidence), then #48 (the retrospective).
+- #60 merges its specification; its implementation issue follows after #22, #27 and #60.
 
 ## Decisions
 
@@ -33,32 +33,36 @@ the tavern counter. Five and a half days remain (deadline 2026-12-06T13:20:09Z).
   release", is covered by #10/#14 and observed on `exp-w1-night-01` (both archives present,
   41.0 MB and 38.3 MB). No new issue.
 - Showrunner: no new chapter asked. `season.md` writes Nights 01-12 and closes at Night 12
-  with "The Last Question" (no Night 13); the chapters of Nights 03-07 are exactly the
-  issues already in the queue, so a new chapter would promise a place this run does not
-  ship. The previous shift recorded the same answer.
-- #59 is created (1 of 6). Its keeper data lives in the builtin tavern shape asset (the
-  owner #47 settled), and it adds one engine component, `Invulnerable` in
-  `mcrs_minecraft_engine_damage`, because no component today makes a target unhittable in
-  a creative game mode; the choice is recorded in its RFD 9 addendum.
-- Night 12's three threshold signs are deliberately not scheduled: they need the platform
-  gate (#22) and Relay Nine (#27) and the minimum is the acceptance; cut them before the
-  evidence and retrospective if the chain slips.
-- Queue accounting: runnable ready 0, active 3 (#22, #52 and #59, claimed at 01:42Z),
-  blocked 0. Ten issues carry `exp-ready`; nine of them wait on an open dependency, so the
-  runnable count, not the label count, is what the cap counts.
+  with "The Last Question"; a Night 13 would promise a place this run does not ship, while
+  Nights 03-07 are still unmerged. The previous two shifts recorded the same answer.
+- #52 is unblocked rather than split: the block was the manifest rule, not the work. The
+  diff adds `mcrs_minecraft_engine_world` and `mcrs_voxel`, two crates already in the
+  workspace, so the survival plugin can insert the loaded door into `ProtectedBlocks`. The
+  `policy` label is set (pre-approved), the body now names the two manifest lines and cites
+  RFD 9, and the issue is back at exp-ready. No new crate, no external dependency.
+- #60 is created (1 of 6): a spec issue for Night 12's three signs, area `spec-story`. The
+  season names the three lines and three places, no spec covered them, and the runnable
+  queue was empty. The implementation is not scheduled before #22 and #27 place the gate
+  and Relay Nine.
+- Night 12's signs remain the first cut if the minimum needs their slot; #60 costs one
+  specification, not a place.
+- Queue accounting: runnable ready 1 (#60), active 3 (#22, #59, #52), blocked 0. Nine
+  issues carry `exp-ready` and wait on an open dependency; the runnable count is what the
+  cap counts.
 
 ## Risks
 
-- #22 and #52 gate the minimum and are two of the three active workers; if either stalls,
-  #27/#28/#30 stay blocked and the five-day chain of #29, #36 and #41 slips.
-- #59 touches the survival crate and the engine damage crate and adds public engine API; a
-  rejected marker leaves TKV-003 unmet and the issue comes back.
-- #52 edits the same tavern shape and tavern.rs as #59; #59 rebases after #52 and keeps the
-  keeper in its own module.
-- #29 (the merchant screen and the offer sender) and #36 are the widest issues of the
-  minimum; the server suite runs about 260-300 s against nextest's 5m timeout.
+- #22 has run 3.9 hours of its 6-hour step. If it times out, #27, #28 and #30 stay blocked
+  and the chain of #29, #36, #55 and #41 slips; the wilds are the whole gate.
+- #59 touches the survival crate and the engine damage crate; if its diff adds a dependency
+  it meets the same manifest rule #52 met, and it does not carry `policy` today.
+- #22 and #28 both change the world preset, and the save freezes the dimension list; the
+  acceptance run must start from an empty directory after both merge, or the home dimension
+  is missing from that save.
+- #29 and #36 are large issues on one chain (#27 -> #29 -> #36 -> #55); a review cycle of
+  two rounds on each is the main way the week runs out.
 - A step longer than 6 hours is stopped and counted as a failure.
 
 ## Blocked
 
-- None. No issue carries `exp-blocked`.
+- None. No issue carries `exp-blocked`. #52 was the only block and was retried at 03:50Z.
