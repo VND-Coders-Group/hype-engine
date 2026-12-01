@@ -90,7 +90,9 @@ fn merge(
 
     let mut merged = base.clone();
     for (_, name, entry) in registry.iter() {
-        merged.insert(ResourceKeyBuf::from_location(name.clone()), entry.clone());
+        if let Some(existing) = merged.get_mut(&ResourceKeyBuf::from_location(name.clone())) {
+            *existing = entry.clone();
+        }
     }
 
     let mut baked = Vec::with_capacity(merged.len());

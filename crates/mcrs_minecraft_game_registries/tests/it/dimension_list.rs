@@ -98,6 +98,50 @@ fn the_baked_order_ignores_input_order() {
 }
 
 #[test]
+fn a_registry_dimension_the_base_does_not_name_is_left_out() {
+    let set = crate::loaded_registries::load_shipped_and(
+        "minecraft/dimension",
+        &[(
+            "pack_only",
+            r#"{"type":"minecraft:overworld","generator":{"type":"minecraft:debug"}}"#.to_owned(),
+        )],
+    )
+    .unwrap_or_else(|report| panic!("{report}"));
+    let base = normal();
+    let list = baked(&base, &set);
+
+    assert_eq!(
+        names(&list),
+        [
+            "minecraft:overworld",
+            "minecraft:the_nether",
+            "minecraft:the_end"
+        ]
+    );
+    assert!(!names(&list).contains(&"minecraft:pack_only"));
+}
+
+#[test]
+fn a_base_dimension_the_registry_does_not_hold_is_kept() {
+    let set = without_the_local_pack();
+    let entry = debug_dimension(&set, "minecraft:overworld");
+    let mut base = normal();
+    base.insert(key("test:extra"), entry.clone());
+    let list = baked(&base, &set);
+
+    assert_eq!(
+        names(&list),
+        [
+            "minecraft:overworld",
+            "minecraft:the_nether",
+            "minecraft:the_end",
+            "test:extra",
+        ]
+    );
+    assert_eq!(list[3].1, entry);
+}
+
+#[test]
 fn a_data_pack_dimension_replaces_the_preset_entry_of_its_key() {
     let set = crate::loaded_registries::load_shipped_and(
         "minecraft/dimension",
